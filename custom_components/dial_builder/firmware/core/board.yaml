@@ -70,6 +70,15 @@ switch:
       mode: OUTPUT
     restore_mode: ALWAYS_ON
     internal: true
+  # The board gates the battery divider with TCA9555 P1.7 (pin 15).
+  - platform: gpio
+    id: battery_adc_enable
+    pin:
+      tca9555: io_expander
+      number: 15
+      mode: OUTPUT
+    restore_mode: ALWAYS_ON
+    internal: true
 
 output:
   - platform: ledc
@@ -85,6 +94,59 @@ light:
     output: backlight_pwm
     restore_mode: ALWAYS_ON
     default_transition_length: 0s
+
+sensor:
+  - platform: adc
+    id: watcher_battery_voltage
+    pin: GPIO3
+    attenuation: 2.5db
+    samples: 8
+    sampling_mode: avg
+    update_interval: 60s
+    filters:
+      - multiply: 4.1
+    unit_of_measurement: V
+    accuracy_decimals: 2
+    internal: true
+  - platform: template
+    id: watcher_battery_percent
+    name: Battery level
+    device_class: battery
+    state_class: measurement
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      const float v = id(watcher_battery_voltage).state;
+      if (std::isnan(v)) return {};
+      // Approximate 1-cell Li-ion state of charge from rested cell voltage.
+      const float volts[] = {3.30f, 3.50f, 3.60f, 3.68f, 3.72f, 3.76f, 3.80f, 3.85f, 3.90f, 4.00f, 4.10f, 4.20f};
+      const float percent[] = {0.0f, 5.0f, 10.0f, 15.0f, 20.0f, 30.0f, 40.0f, 50.0f, 60.0f, 75.0f, 90.0f, 100.0f};
+      if (v <= volts[0]) return 0.0f;
+      if (v >= volts[11]) return 100.0f;
+      for (int i = 0; i < 11; i++) {
+        if (v <= volts[i + 1]) {
+          return percent[i] + (v - volts[i]) * (percent[i + 1] - percent[i]) / (volts[i + 1] - volts[i]);
+        }
+      }
+      return 0.0f;
+    on_value:
+      - lvgl.label.update:
+          id: battery_lbl
+          text: !lambda |-
+            const char *icon;
+            if (x < 10) icon = "\U000F0083";
+            else if (x < 20) icon = "\U000F007A";
+            else if (x < 30) icon = "\U000F007B";
+            else if (x < 40) icon = "\U000F007C";
+            else if (x < 50) icon = "\U000F007D";
+            else if (x < 60) icon = "\U000F007E";
+            else if (x < 70) icon = "\U000F007F";
+            else if (x < 80) icon = "\U000F0080";
+            else if (x < 90) icon = "\U000F0081";
+            else if (x < 100) icon = "\U000F0082";
+            else icon = "\U000F0079";
+            return str_sprintf("%s %d%%", icon, (int) lroundf(x));
 
 display:
   - platform: mipi_spi

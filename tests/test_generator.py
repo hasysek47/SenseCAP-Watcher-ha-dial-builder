@@ -29,10 +29,17 @@ def test_four_icons_match_hand_tuned_layout():
 def test_watcher_input_and_screen_scale(kitchen):
     files = render(parse(kitchen))
     input_yaml = files["dial_builder/core/input.yaml"]
+    board_yaml = files["dial_builder/core/board.yaml"]
+    navigation_yaml = files["dial_builder/kitchen-dial/navigation.yaml"]
     toggle_yaml = files["dial_builder/apps/toggle.yaml"]
     light_yaml = files["dial_builder/apps/light.yaml"]
     media_yaml = files["dial_builder/apps/media.yaml"]
     assert "platform: spd2010" in input_yaml
+    assert "number: 15" in board_yaml
+    assert "pin: GPIO3" in board_yaml
+    assert "multiply: 4.1" in board_yaml
+    assert "id: battery_lbl" in navigation_yaml
+    assert r"\U000F0079" in navigation_yaml
     assert "update_interval: 50ms" in input_yaml
     assert "id(open_app).execute(id(menu_sel));" in input_yaml
     assert "touch_threshold" not in input_yaml
