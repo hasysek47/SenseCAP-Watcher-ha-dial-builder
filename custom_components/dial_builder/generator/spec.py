@@ -113,7 +113,7 @@ LEVELS = {
         "off_text": "SHUT",
     },
 }
-MAX_APPS = 6
+MAX_APPS = 16
 MAX_FRAMES = 32
 RESERVED_KEYS = {
     "app",

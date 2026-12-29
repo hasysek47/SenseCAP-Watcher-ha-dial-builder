@@ -124,15 +124,41 @@ script:
 
   - id: menu_refresh
     then:
-      - lambda: |-
-          static const char *const names[] = {"HEATING", "MUSIC", "MAIN LIGHTS", "TABLE LIGHTS"};
-          lv_obj_t *icons[] = {id(heat_menu_icon), id(music_menu_icon), id(main_menu_icon), id(table_menu_icon)};
-          for (int i = 0; i < 4; i++) {
-            bool on = i == id(menu_sel);
-            lv_obj_set_style_border_width(icons[i], on ? 4 : 0, LV_PART_MAIN);
-            lv_obj_set_style_opa(icons[i], on ? LV_OPA_COVER : LV_OPA_50, LV_PART_MAIN);
-          }
-          lv_label_set_text(id(menu_lbl), names[id(menu_sel)]);
+      - if:
+          condition:
+            lambda: 'return id(menu_sel) < 4;'
+          then:
+            - lambda: |-
+                static const char *const names[] = {"HEATING", "MUSIC", "MAIN LIGHTS", "TABLE LIGHTS"};
+                lv_obj_t *icons[] = {id(heat_menu_icon), id(music_menu_icon), id(main_menu_icon), id(table_menu_icon)};
+                const int selected = id(menu_sel);
+                for (int i = 0; i < 4; i++) {
+                  const bool on = i == selected;
+                  lv_obj_set_style_border_width(icons[i], on ? 4 : 0, LV_PART_MAIN);
+                  lv_obj_set_style_opa(icons[i], on ? LV_OPA_COVER : LV_OPA_50, LV_PART_MAIN);
+                }
+                lv_label_set_text(id(menu_lbl_0), names[selected]);
+            - lvgl.page.show: menu_page_0
+
+  - id: battery_update
+    then:
+      - lvgl.label.update:
+          id: battery_lbl_0
+          text: !lambda |-
+            const float pct = id(watcher_battery_percent).state;
+            const char *icon;
+            if (pct < 10) icon = "\U000F0083";
+            else if (pct < 20) icon = "\U000F007A";
+            else if (pct < 30) icon = "\U000F007B";
+            else if (pct < 40) icon = "\U000F007C";
+            else if (pct < 50) icon = "\U000F007D";
+            else if (pct < 60) icon = "\U000F007E";
+            else if (pct < 70) icon = "\U000F007F";
+            else if (pct < 80) icon = "\U000F0080";
+            else if (pct < 90) icon = "\U000F0081";
+            else if (pct < 100) icon = "\U000F0082";
+            else icon = "\U000F0079";
+            return str_sprintf("%s %d%%", icon, (int) lroundf(pct));
 
 number:
   - platform: template
@@ -197,7 +223,7 @@ button:
 
 lvgl:
   pages:
-    - id: menu_page
+    - id: menu_page_0
       bg_color: 0x000000
       widgets:
         - obj:
@@ -278,14 +304,14 @@ lvgl:
                   text_font: table_icon
                   text: "\U000F06B5"
         - label:
-            id: menu_lbl
+            id: menu_lbl_0
             align: CENTER
             y: 28
             text_font: ui_font
             text_color: 0xF2E6B8
             text: "HEATING"
         - label:
-            id: battery_lbl
+            id: battery_lbl_0
             align: CENTER
             y: 70
             text_font: battery_status_font

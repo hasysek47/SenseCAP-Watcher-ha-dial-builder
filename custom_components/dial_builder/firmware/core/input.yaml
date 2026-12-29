@@ -189,4 +189,3 @@ script:
   - id: menu_show
     then:
       - script.execute: menu_refresh
-      - lvgl.page.show: menu_page

@@ -131,22 +131,7 @@ sensor:
       }
       return 0.0f;
     on_value:
-      - lvgl.label.update:
-          id: battery_lbl
-          text: !lambda |-
-            const char *icon;
-            if (x < 10) icon = "\U000F0083";
-            else if (x < 20) icon = "\U000F007A";
-            else if (x < 30) icon = "\U000F007B";
-            else if (x < 40) icon = "\U000F007C";
-            else if (x < 50) icon = "\U000F007D";
-            else if (x < 60) icon = "\U000F007E";
-            else if (x < 70) icon = "\U000F007F";
-            else if (x < 80) icon = "\U000F0080";
-            else if (x < 90) icon = "\U000F0081";
-            else if (x < 100) icon = "\U000F0082";
-            else icon = "\U000F0079";
-            return str_sprintf("%s %d%%", icon, (int) lroundf(x));
+      - script.execute: battery_update
 
 display:
   - platform: mipi_spi

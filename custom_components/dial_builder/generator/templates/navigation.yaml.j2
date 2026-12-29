@@ -1,4 +1,5 @@
 {{ header }}
+{% set page1_count = page1_icons|length %}
 font:
   - id: battery_status_font
     file:
@@ -132,15 +133,74 @@ script:
 
   - id: menu_refresh
     then:
-      - lambda: |-
-          static const char *const names[] = { {{- apps|map(attribute="label")|map("tojson")|join(", ") -}} };
-          lv_obj_t *icons[] = { {{- apps|map(attribute="key")|map("format_icon_id")|join(", ") -}} };
-          for (int i = 0; i < {{ apps|length }}; i++) {
-            bool on = i == id(menu_sel);
-            lv_obj_set_style_border_width(icons[i], on ? 4 : 0, LV_PART_MAIN);
-            lv_obj_set_style_opa(icons[i], on ? LV_OPA_COVER : LV_OPA_50, LV_PART_MAIN);
-          }
-          lv_label_set_text(id(menu_lbl), names[id(menu_sel)]);
+      - if:
+          condition:
+            lambda: 'return id(menu_sel) < {{ page1_count }};'
+          then:
+            - lambda: |-
+                static const char *const names[] = { {{- page1_icons|map("first")|map(attribute="label")|map("tojson")|join(", ") -}} };
+                lv_obj_t *icons[] = { {{- page1_icons|map("first")|map(attribute="key")|map("format_icon_id")|join(", ") -}} };
+                const int selected = id(menu_sel);
+                for (int i = 0; i < {{ page1_count }}; i++) {
+                  const bool on = i == selected;
+                  lv_obj_set_style_border_width(icons[i], on ? 4 : 0, LV_PART_MAIN);
+                  lv_obj_set_style_opa(icons[i], on ? LV_OPA_COVER : LV_OPA_50, LV_PART_MAIN);
+                }
+                lv_label_set_text(id(menu_lbl_0), names[selected]);
+            - lvgl.page.show: menu_page_0
+{% if page2_icons %}
+          else:
+            - lambda: |-
+                static const char *const names[] = { {{- page2_icons|map("first")|map(attribute="label")|map("tojson")|join(", ") -}} };
+                lv_obj_t *icons[] = { {{- page2_icons|map("first")|map(attribute="key")|map("format_icon_id")|join(", ") -}} };
+                const int selected = id(menu_sel) - {{ page1_count }};
+                for (int i = 0; i < {{ page2_icons|length }}; i++) {
+                  const bool on = i == selected;
+                  lv_obj_set_style_border_width(icons[i], on ? 4 : 0, LV_PART_MAIN);
+                  lv_obj_set_style_opa(icons[i], on ? LV_OPA_COVER : LV_OPA_50, LV_PART_MAIN);
+                }
+                lv_label_set_text(id(menu_lbl_1), names[selected]);
+            - lvgl.page.show: menu_page_1
+{% endif %}
+
+  - id: battery_update
+    then:
+      - lvgl.label.update:
+          id: battery_lbl_0
+          text: !lambda |-
+            const float pct = id(watcher_battery_percent).state;
+            const char *icon;
+            if (pct < 10) icon = "\U000F0083";
+            else if (pct < 20) icon = "\U000F007A";
+            else if (pct < 30) icon = "\U000F007B";
+            else if (pct < 40) icon = "\U000F007C";
+            else if (pct < 50) icon = "\U000F007D";
+            else if (pct < 60) icon = "\U000F007E";
+            else if (pct < 70) icon = "\U000F007F";
+            else if (pct < 80) icon = "\U000F0080";
+            else if (pct < 90) icon = "\U000F0081";
+            else if (pct < 100) icon = "\U000F0082";
+            else icon = "\U000F0079";
+            return str_sprintf("%s %d%%", icon, (int) lroundf(pct));
+{% if page2_icons %}
+      - lvgl.label.update:
+          id: battery_lbl_1
+          text: !lambda |-
+            const float pct = id(watcher_battery_percent).state;
+            const char *icon;
+            if (pct < 10) icon = "\U000F0083";
+            else if (pct < 20) icon = "\U000F007A";
+            else if (pct < 30) icon = "\U000F007B";
+            else if (pct < 40) icon = "\U000F007C";
+            else if (pct < 50) icon = "\U000F007D";
+            else if (pct < 60) icon = "\U000F007E";
+            else if (pct < 70) icon = "\U000F007F";
+            else if (pct < 80) icon = "\U000F0080";
+            else if (pct < 90) icon = "\U000F0081";
+            else if (pct < 100) icon = "\U000F0082";
+            else icon = "\U000F0079";
+            return str_sprintf("%s %d%%", icon, (int) lroundf(pct));
+{% endif %}
 
 number:
   - platform: template
@@ -207,7 +267,7 @@ button:
 
 lvgl:
   pages:
-    - id: menu_page
+    - id: menu_page_0
       bg_color: 0x000000
       widgets:
         - obj:
@@ -219,16 +279,16 @@ lvgl:
             scrollable: false
             on_click:
               - script.execute: { id: open_app, idx: !lambda 'return id(menu_sel);' }
-{% for a, (x, y) in icons %}
+{% for a, (x, y) in page1_icons %}
         - obj:
             id: {{ a.key }}_menu_icon
             styles: app_icon
             x: {{ x }}
             y: {{ y }}
-{% if icon_size != 56 %}
-            width: {{ icon_size }}
-            height: {{ icon_size }}
-            radius: {{ icon_size // 2 }}
+{% if page1_icon_size != 56 %}
+            width: {{ page1_icon_size }}
+            height: {{ page1_icon_size }}
+            radius: {{ page1_icon_size // 2 }}
 {% endif %}
             bg_color: {{ a.colour }}
             scrollable: false
@@ -241,16 +301,65 @@ lvgl:
                   text: {{ a.glyph|yq }}
 {% endfor %}
         - label:
-            id: menu_lbl
+            id: menu_lbl_0
             align: CENTER
-            y: {{ label_y }}
+            y: {{ page1_label_y }}
             text_font: ui_font
             text_color: 0xF2E6B8
             text: {{ apps[0].label|yq }}
         - label:
-            id: battery_lbl
+            id: battery_lbl_0
             align: CENTER
-            y: {{ label_y + 42 }}
+            y: {{ page1_label_y + 42 }}
             text_font: battery_status_font
             text_color: 0xA8DADC
             text: "\U000F0079 100%"
+{% if page2_icons %}
+    - id: menu_page_1
+      bg_color: 0x000000
+      widgets:
+        - obj:
+            align: CENTER
+            width: 412
+            height: 412
+            bg_opa: TRANSP
+            border_width: 0
+            scrollable: false
+            on_click:
+              - script.execute: { id: open_app, idx: !lambda 'return id(menu_sel);' }
+{% for a, (x, y) in page2_icons %}
+        - obj:
+            id: {{ a.key }}_menu_icon
+            styles: app_icon
+            x: {{ x }}
+            y: {{ y }}
+{% if page2_icon_size != 56 %}
+            width: {{ page2_icon_size }}
+            height: {{ page2_icon_size }}
+            radius: {{ page2_icon_size // 2 }}
+{% endif %}
+            bg_color: {{ a.colour }}
+            scrollable: false
+            on_click:
+              - script.execute: { id: open_app, idx: {{ page1_count + loop.index0 }} }
+            widgets:
+              - label:
+                  align: CENTER
+                  text_font: {{ a.key }}_icon
+                  text: {{ a.glyph|yq }}
+{% endfor %}
+        - label:
+            id: menu_lbl_1
+            align: CENTER
+            y: {{ page2_label_y }}
+            text_font: ui_font
+            text_color: 0xF2E6B8
+            text: {{ page2_icons[0][0].label|yq }}
+        - label:
+            id: battery_lbl_1
+            align: CENTER
+            y: {{ page2_label_y + 42 }}
+            text_font: battery_status_font
+            text_color: 0xA8DADC
+            text: "\U000F0079 100%"
+{% endif %}
