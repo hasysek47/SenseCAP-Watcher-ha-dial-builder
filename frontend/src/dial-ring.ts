@@ -1,8 +1,8 @@
 import { LitElement, css, html, nothing } from "lit";
 import type { EditApp, Layout } from "./types";
 
-const SIZE = 240;
-const GLYPH = 34;
+const SIZE = 412;
+const GLYPH = 44;
 
 interface Drag {
   index: number;
@@ -33,7 +33,8 @@ export class DialRing extends LitElement {
     super();
     this.apps = [];
     this.selected = 0;
-    this.scale = 1.5;
+    // Keep the preview's CSS footprint near 360px while laying out in Watcher pixels.
+    this.scale = 360 / SIZE;
   }
 
   private toDevice(e: PointerEvent): [number, number] {
