@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Dial Builder",
-        "description": "Dial Builder writes ESPHome configs for your M5Stack Dials into your ESPHome folder. Add Dials afterwards with **Add Dial**, or from **Dial Builder** in the sidebar.",
+        "description": "Dial Builder writes ESPHome configs for Seeed Studio SenseCAP Watcher devices into your ESPHome folder. Add Watchers afterwards with **Add Dial**, or from **Dial Builder** in the sidebar.",
         "data": {
           "esphome_dir": "ESPHome folder"
         }
@@ -49,7 +49,7 @@
       "entry_type": "Dial",
       "step": {
         "user": {
-          "title": "New M5Stack Dial",
+          "title": "New SenseCAP Watcher",
           "data": {
             "friendly_name": "Name",
             "api_key": "API key secret name"

@@ -23,7 +23,7 @@ def test_kitchen_matches_golden(kitchen):
 
 
 def test_four_icons_match_hand_tuned_layout():
-    assert menu_layout(4) == ([(-82, -27), (-35, -79), (35, -79), (82, -27)], 56, 28)
+    assert menu_layout(4) == ([(-143, -46), (-61, -137), (61, -137), (143, -46)], 72, 28)
 
 
 @pytest.mark.parametrize("count", range(1, 7))

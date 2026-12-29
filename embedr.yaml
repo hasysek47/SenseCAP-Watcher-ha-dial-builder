@@ -1,0 +1,14 @@
+manifest_version: 1
+name: dial-builder
+version: 0.1.0
+description: Home Assistant integration that generates ESPHome configurations for Seeed Studio SenseCAP Watcher (ESP32-S3, SPD2010 412x412 display, rotary encoder and touch).
+project:
+  kind: electronics_firmware
+source:
+  entry: custom_components/dial_builder/__init__.py
+  source_dirs:
+    - custom_components
+    - frontend/src
+  include_dirs: []
+components: []
+connections: []

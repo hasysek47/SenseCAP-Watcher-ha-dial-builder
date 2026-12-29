@@ -2,7 +2,7 @@
 
 [![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=derekmcauley7&repository=ha-dial-builder&category=integration)
 
-Design an [M5Stack Dial v1.1](https://openelab.io/products/m5stack-dial-v1-1?sca_ref=11564963.RIgJIhmtfla) interface from the Home Assistant UI. Pick the entities you want on the Dial's menu, choose icons and colours, and Dial Builder writes a complete ESPHome config. Install it from ESPHome Builder and you're done — no YAML.
+Design a [Seeed Studio SenseCAP Watcher](https://wiki.seeedstudio.com/getting_started_with_watcher/) interface from the Home Assistant UI. The target hardware is the ESP32-S3 Watcher with its SPD2010 412×412 round display, rotary encoder and touch. Pick the entities you want on the Watcher's menu, choose icons and colours, and Dial Builder writes an ESPHome config. Install it from ESPHome Builder and you're done — no YAML.
 
 ![The Dial Builder editor: a live preview of the Dial's menu ring next to its entity list](https://raw.githubusercontent.com/derekmcauley7/ha-dial-builder/main/docs/images/panel.png)
 
@@ -39,7 +39,7 @@ Design an [M5Stack Dial v1.1](https://openelab.io/products/m5stack-dial-v1-1?sca
 
 - Home Assistant 2026.11 or newer
 - The [ESPHome Builder](https://esphome.io/guides/getting_started_hassio) app (ESPHome 2026.11 or newer)
-- An M5Stack Dial v1.1 (SKU K130-V11)
+- A Seeed Studio SenseCAP Watcher (W1-A)
 - Music Assistant, if you want playlists
 
 ## Install

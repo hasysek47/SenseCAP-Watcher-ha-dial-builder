@@ -35,10 +35,10 @@ globals:
     initial_value: 'false'
 
 touchscreen:
-  - platform: ft5x06
+  - platform: spd2010
     id: touch
-    i2c_id: internal_i2c
-    address: 0x38
+    i2c_id: touch_i2c
+    display: round_display
     # Poll often enough that a quick tap is never missed between reads.
     update_interval: 20ms
     on_touch:
@@ -80,7 +80,8 @@ binary_sensor:
   - platform: gpio
     id: front_button
     pin:
-      number: GPIO42
+      tca9555: io_expander
+      number: 3
       inverted: true
       mode:
         input: true
@@ -112,10 +113,10 @@ sensor:
   - platform: rotary_encoder
     id: encoder
     pin_a:
-      number: GPIO40
+      number: GPIO41
       mode: INPUT_PULLUP
     pin_b:
-      number: GPIO41
+      number: GPIO42
       mode: INPUT_PULLUP
     on_clockwise:
       - lambda: 'bool woke = id(asleep); id(wake).execute(); if (!woke) id(dial_turn).execute(1);'
