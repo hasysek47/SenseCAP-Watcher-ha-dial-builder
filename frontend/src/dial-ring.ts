@@ -44,6 +44,8 @@ export class DialRing extends LitElement {
 
   private down(e: PointerEvent, index: number) {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    // Select immediately so dragging an icon on page 2 or 3 keeps that page in view.
+    this.dispatchEvent(new CustomEvent("select", { detail: index }));
     const at = this.toDevice(e);
     this.drag = { index, pointer: e.pointerId, start: at, at, moved: false };
   }
@@ -55,8 +57,9 @@ export class DialRing extends LitElement {
     const moved = drag.moved || Math.hypot(at[0] - drag.start[0], at[1] - drag.start[1]) > 6;
     let index = drag.index;
     if (moved) {
+      const start = Math.floor(this.selected / 6) * 6;
       const distances = this.layout.points.map(([x, y]) => Math.hypot(at[0] - x, at[1] - y));
-      const nearest = distances.indexOf(Math.min(...distances));
+      const nearest = start + distances.indexOf(Math.min(...distances));
       if (nearest !== index) {
         this.dispatchEvent(new CustomEvent("reorder", { detail: { from: index, to: nearest } }));
         index = nearest;
@@ -76,12 +79,16 @@ export class DialRing extends LitElement {
     const s = this.scale;
     const layout = this.layout;
     const label = this.apps[this.selected]?.label || "";
+    const page = Math.floor(this.selected / 6);
+    const start = page * 6;
+    const visibleApps = this.apps.slice(start, start + 6);
     return html`
       <div class="screen" style="width:${SIZE * s}px;height:${SIZE * s}px">
         ${layout
-          ? this.apps.map((app, i) => {
+          ? visibleApps.map((app, localIndex) => {
+              const i = start + localIndex;
               const dragging = this.drag?.moved && this.drag.index === i;
-              const [x, y] = dragging ? this.drag!.at : layout.points[i];
+              const [x, y] = dragging ? this.drag!.at : layout.points[localIndex];
               const size = layout.size * s;
               return html`<div
                 class="icon ${i === this.selected ? "on" : ""} ${dragging ? "dragging" : ""}"
@@ -100,6 +107,11 @@ export class DialRing extends LitElement {
         <div class="label" style="top:${(SIZE / 2 + (layout?.label_y ?? 28)) * s}px;font-size:${22 * s}px">
           ${this.namesInCapitals ? label.toUpperCase() : label}
         </div>
+        ${this.apps.length
+          ? html`<div class="battery" style="top:${(SIZE / 2 + (layout?.label_y ?? 28) + 42) * s}px;font-size:${14 * s}px">
+              <ha-icon icon="mdi:battery-100"></ha-icon> 100%
+            </div>`
+          : nothing}
         ${this.apps.length ? nothing : html`<div class="empty">Add an entity to start</div>`}
       </div>
     `;
@@ -163,6 +175,20 @@ export class DialRing extends LitElement {
       justify-content: center;
       color: #888;
       font-size: 14px;
+    }
+    .battery {
+      position: absolute;
+      left: 0;
+      right: 0;
+      transform: translateY(-50%);
+      text-align: center;
+      color: #a8dADC;
+      font-family: ui-monospace, monospace;
+      pointer-events: none;
+    }
+    .battery ha-icon {
+      --mdc-icon-size: 16px;
+      vertical-align: middle;
     }
   `;
 }

@@ -545,7 +545,9 @@ class DialBuilderPanel extends LitElement {
   }
 
   private renderDial() {
-    const layout = this.apps.length ? this.meta!.layouts[String(this.apps.length)] : undefined;
+    // The Watcher displays six icons per screen; use that fixed physical layout
+    // even when the Dial has more pages of entities.
+    const layout = this.apps.length ? this.meta!.layouts["6"] : undefined;
     const base = this.errors.base as string | undefined;
     return html`
       <div class="layout">

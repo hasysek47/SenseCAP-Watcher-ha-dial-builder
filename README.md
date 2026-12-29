@@ -24,7 +24,7 @@ Design a [Seeed Studio SenseCAP Watcher](https://wiki.seeedstudio.com/getting_st
 | Lock | Long-press to lock or unlock; a tap only shows a hint |
 
 - **Voice screen** — an animation while your Assist satellite listens, thinks and speaks. Upload your own GIF or use the built-in one.
-- Up to 16 entities per Watcher, shown in pages of up to 8; rotate the encoder to move, press it to open an entry, and press again to return home
+- Up to 18 entities per Watcher, shown across three pages of up to 6; swipe left or right to change pages, rotate the encoder to move, press it to open an entry, and press again to return home
 - **Screen settings** — brightness, and dim or switch off the screen after a set idle time. The first touch only wakes it. Each Dial also gets Home Assistant entities for these, plus a **Wake screen** button, so automations can change them.
 - **Duplicate a Dial** to start a second one from an existing setup
 - Everything runs locally

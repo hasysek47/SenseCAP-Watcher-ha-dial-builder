@@ -48,20 +48,24 @@ def test_watcher_input_and_screen_scale(kitchen):
     assert "width: 354" in media_yaml
 
 
-def test_menu_pages_keep_eight_large_icons_per_page():
+def test_menu_pages_keep_six_large_icons_per_page_and_swipe_three_pages():
     apps = [
         {"key": chr(ord("a") + i), "type": "light", "entity": f"light.lamp_{i}", "label": f"Lamp {i}"}
-        for i in range(16)
+        for i in range(18)
     ]
-    files = render(parse({"name": "sixteen", "apps": apps}))
-    navigation = files["dial_builder/sixteen/navigation.yaml"]
+    files = render(parse({"name": "eighteen", "apps": apps}))
+    navigation = files["dial_builder/eighteen/navigation.yaml"]
     assert "id: menu_page_0" in navigation
     assert "id: menu_page_1" in navigation
-    assert "idx: 8" in navigation
-    assert menu_layout(8)[1] == 60
+    assert "id: menu_page_2" in navigation
+    assert "idx: 6" in navigation
+    assert "idx: 12" in navigation
+    assert "id: menu_page_swipe" in navigation
+    assert "return id(swipe_dx) < 0;" in files["dial_builder/core/input.yaml"]
+    assert menu_layout(6)[1] == 72
 
 
-@pytest.mark.parametrize("count", range(1, 9))
+@pytest.mark.parametrize("count", range(1, 7))
 def test_icons_never_overlap(count):
     points, size, _ = menu_layout(count)
     for (x1, y1), (x2, y2) in zip(points, points[1:], strict=False):
@@ -88,8 +92,8 @@ def _app(**kw):
     "change, message",
     [
         ({"name": "Kitchen Dial"}, "name"),
-        ({"apps": []}, "1 to 16"),
-        ({"apps": [_app(key=k) for k in "abcdefghijklmnopq"]}, "1 to 16"),
+        ({"apps": []}, "1 to 18"),
+        ({"apps": [_app(key=k) for k in "abcdefghijklmnopqrs"]}, "1 to 18"),
         ({"apps": [_app(), _app()]}, "unique"),
         ({"apps": [_app(key="menu")]}, "reserved"),
         ({"apps": [_app(key="Bad")]}, "key"),
