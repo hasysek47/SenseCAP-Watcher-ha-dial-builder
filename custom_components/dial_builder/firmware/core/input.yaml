@@ -85,7 +85,6 @@ binary_sensor:
       inverted: true
       mode:
         input: true
-        pullup: true
     on_press:
       - lambda: |-
           bool woke = id(asleep);
