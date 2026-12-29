@@ -3,7 +3,7 @@ substitutions:
   name: kitchen-dial
   friendly_name: "Kitchen Dial"
   ha_url: "http://192.168.0.118:8123"
-  art_size: "160"
+  art_size: "240"
 
 api:
   encryption:

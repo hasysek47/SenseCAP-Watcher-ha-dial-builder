@@ -26,6 +26,21 @@ def test_four_icons_match_hand_tuned_layout():
     assert menu_layout(4) == ([(-143, -46), (-61, -137), (61, -137), (143, -46)], 72, 28)
 
 
+def test_watcher_input_and_screen_scale(kitchen):
+    files = render(parse(kitchen))
+    input_yaml = files["dial_builder/core/input.yaml"]
+    toggle_yaml = files["dial_builder/apps/toggle.yaml"]
+    light_yaml = files["dial_builder/apps/light.yaml"]
+    media_yaml = files["dial_builder/apps/media.yaml"]
+    assert "platform: spd2010" in input_yaml
+    assert "update_interval: 50ms" in input_yaml
+    assert "id(open_app).execute(id(menu_sel));" in input_yaml
+    assert "touch_threshold" not in input_yaml
+    assert "Rotary turns do not toggle switches" in toggle_yaml
+    assert "width: 348" in light_yaml
+    assert "width: 354" in media_yaml
+
+
 @pytest.mark.parametrize("count", range(1, 7))
 def test_icons_never_overlap(count):
     points, size, _ = menu_layout(count)
@@ -79,6 +94,7 @@ def test_defaults():
     app = spec.apps[0]
     assert (app.label, app.colour, app.icon) == ("A", "0xE8A41C", "mdi:lightbulb")
     assert spec.friendly_name == "Dial"
+    assert spec.art_size == 240
 
 
 def test_names_in_capitals_can_be_turned_off():

@@ -3,10 +3,10 @@ font:
     file: &space_mono
       type: web
       url: https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/SpaceMono-Bold.ttf
-    size: 22
+    size: 30
   - id: ui_font_small
     file: *space_mono
-    size: 14
+    size: 20
 
 lvgl:
   displays: round_display
@@ -33,9 +33,9 @@ lvgl:
       pad_bottom: 2
     - id: media_btn
       align: CENTER
-      width: 50
-      height: 50
-      radius: 25
+      width: 75
+      height: 75
+      radius: 38
       bg_color: 0x000000
       bg_opa: 60%
       shadow_width: 0

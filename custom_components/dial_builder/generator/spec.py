@@ -275,7 +275,7 @@ class Spec:
     voice: Voice | None = None
     screen: Screen = field(default_factory=Screen)
     ha_url: str | None = None
-    art_size: int = 160
+    art_size: int = 240
     wifi_ssid_secret: str = "wifi_ssid"
     wifi_password_secret: str = "wifi_password"
     api_key_secret: str = "api_key"
@@ -352,7 +352,7 @@ def parse(raw: dict) -> Spec:
         voice=voice,
         screen=_screen(raw.get("screen") or {}),
         ha_url=(raw.get("ha_url") or "").rstrip("/") or None,
-        art_size=int(raw.get("art_size", 160)),
+        art_size=int(raw.get("art_size", 240)),
         wifi_ssid_secret=secrets.get("wifi_ssid", "wifi_ssid"),
         wifi_password_secret=secrets.get("wifi_password", "wifi_password"),
         api_key_secret=secrets.get("api_key", "api_key"),

@@ -4,7 +4,7 @@ font:
     file:
       type: web
       url: ${mdi_font_url}
-    size: 34
+    size: 48
     glyphs: ["${icon}"]
 
 globals:
@@ -111,8 +111,8 @@ lvgl:
         - arc:
             id: ${key}_arc
             align: CENTER
-            width: 232
-            height: 232
+            width: 348
+            height: 348
             min_value: 70
             max_value: 250
             value: 190
@@ -122,8 +122,8 @@ lvgl:
         - label:
             id: ${key}_status_lbl
             align: CENTER
-            y: -55
-            text_font: montserrat_16
+            y: -82
+            text_font: montserrat_24
             text_color: 0xAAAAAA
             text: ""
         - label:
@@ -134,6 +134,6 @@ lvgl:
         - label:
             id: ${key}_now_lbl
             align: CENTER
-            y: 50
-            text_font: montserrat_18
+            y: 75
+            text_font: montserrat_28
             text: "Now --"

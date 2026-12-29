@@ -4,7 +4,7 @@ font:
     file:
       type: web
       url: ${mdi_font_url}
-    size: 34
+    size: 48
     glyphs: ["${icon}"]
 
 globals:
@@ -98,8 +98,8 @@ lvgl:
         - arc:
             id: ${key}_arc
             align: CENTER
-            width: 232
-            height: 232
+            width: 348
+            height: 348
             min_value: 0
             max_value: 100
             value: 0
@@ -108,7 +108,7 @@ lvgl:
               arc_color: ${colour}
         - label:
             align: CENTER
-            y: -55
+            y: -82
             text_font: ${key}_icon
             text_color: ${colour}
             text: "${icon}"
@@ -119,7 +119,7 @@ lvgl:
             text: "--"
         - label:
             align: CENTER
-            y: 50
+            y: 75
             text_font: ui_font_small
             text_color: 0xF2E6B8
             text: "${label}"

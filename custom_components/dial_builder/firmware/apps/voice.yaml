@@ -52,7 +52,7 @@ lvgl:
         - label:
             id: voice_lbl
             align: CENTER
-            y: 95
-            text_font: montserrat_14
+            y: 142
+            text_font: montserrat_22
             text_color: ${colour}
             text: ""
