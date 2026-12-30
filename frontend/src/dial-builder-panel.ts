@@ -768,19 +768,20 @@ class DialBuilderPanel extends LitElement {
     const voice = this.voice!;
     const errors = (this.errors.voice || {}) as Record<string, string>;
     return html`<div class="card">
-      <h2>Voice screen</h2>
+      <h2>Voice assistant</h2>
       <label class="check">
         <input
           type="checkbox"
           .checked=${voice.enabled}
           @change=${(e: Event) => this.updateVoice({ enabled: (e.target as HTMLInputElement).checked })}
         />
-        Show an animation while the satellite listens, thinks and speaks
+        Use an external Home Assistant Assist satellite and show its listening, thinking and speaking states
       </label>
       ${voice.enabled
         ? html`
+            <p class="hint">Built-in wake-word voice is not enabled yet; this mode uses a satellite configured in Home Assistant.</p>
             <label>
-              Assist satellite
+              External Assist satellite
               <dial-entity-picker
                 .hass=${this.hass}
                 .domains=${["assist_satellite"]}

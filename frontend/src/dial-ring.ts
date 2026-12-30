@@ -33,8 +33,8 @@ export class DialRing extends LitElement {
     super();
     this.apps = [];
     this.selected = 0;
-    // Keep the preview's CSS footprint near 360px while laying out in Watcher pixels.
-    this.scale = 360 / SIZE;
+    // Keep the round preview compact while laying out in Watcher pixels.
+    this.scale = 320 / SIZE;
   }
 
   private toDevice(e: PointerEvent): [number, number] {
