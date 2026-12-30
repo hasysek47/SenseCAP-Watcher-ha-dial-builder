@@ -378,7 +378,7 @@ var z=globalThis,V=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
             .apps=${this.apps}
             .layout=${t}
             .selected=${this.selected}
-            .scale=${this.narrow?1.2:1.6}
+            .scale=${280/412}
             .namesInCapitals=${this.meta.names_in_capitals}
             @select=${s=>this.selected=s.detail}
             @reorder=${s=>this.moveApp(s.detail.from,s.detail.to)}
@@ -404,7 +404,7 @@ var z=globalThis,V=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
                 Installing… show progress
               </button>`:o`<button class="primary" ?disabled=${this.saving||!!this.install} @click=${this.startInstall}>
                 ${this.dirty?"Save and install on Dial":"Install on Dial"}
-              </button>`:c}
+              </button>`:o`<span class="hint install-hint">Install on Dial is unavailable until the ESPHome integration and dashboard are loaded in Home Assistant.</span>`}
       </div>
     `}renderList(){let t=this.apps.length>=this.meta.max_apps;return o`<div class="card">
       <h2>Entities</h2>
@@ -738,6 +738,9 @@ var z=globalThis,V=z.ShadowRoot&&(z.ShadyCSS===void 0||z.ShadyCSS.nativeShadow)&
     }
     .small {
       font-size: 12px;
+    }
+    .install-hint {
+      max-width: 380px;
     }
     .layout {
       display: flex;

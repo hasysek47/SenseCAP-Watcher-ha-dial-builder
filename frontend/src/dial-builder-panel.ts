@@ -558,7 +558,7 @@ class DialBuilderPanel extends LitElement {
             .apps=${this.apps}
             .layout=${layout}
             .selected=${this.selected}
-            .scale=${this.narrow ? 1.2 : 1.6}
+            .scale=${280 / 412}
             .namesInCapitals=${this.meta!.names_in_capitals}
             @select=${(e: CustomEvent) => (this.selected = e.detail)}
             @reorder=${(e: CustomEvent) => this.moveApp(e.detail.from, e.detail.to)}
@@ -588,7 +588,7 @@ class DialBuilderPanel extends LitElement {
             : html`<button class="primary" ?disabled=${this.saving || !!this.install} @click=${this.startInstall}>
                 ${this.dirty ? "Save and install on Dial" : "Install on Dial"}
               </button>`
-          : nothing}
+          : html`<span class="hint install-hint">Install on Dial is unavailable until the ESPHome integration and dashboard are loaded in Home Assistant.</span>`}
       </div>
     `;
   }
@@ -1006,6 +1006,9 @@ class DialBuilderPanel extends LitElement {
     }
     .small {
       font-size: 12px;
+    }
+    .install-hint {
+      max-width: 380px;
     }
     .layout {
       display: flex;
