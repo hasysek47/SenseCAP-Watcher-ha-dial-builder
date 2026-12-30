@@ -42,6 +42,18 @@ globals:
   - id: asleep
     type: bool
     initial_value: 'true'
+  - id: screen_forced_off
+    type: bool
+    initial_value: 'false'
+  - id: button_press_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: button_woke_screen
+    type: bool
+    initial_value: 'false'
+  - id: button_power_armed
+    type: bool
+    initial_value: 'false'
   - id: woke_touch
     type: bool
     initial_value: 'false'
@@ -132,16 +144,39 @@ binary_sensor:
         input: true
     on_press:
       - lambda: |-
-          bool woke = id(asleep);
+          id(button_press_ms) = millis();
+          id(button_woke_screen) = id(asleep);
           id(wake).execute();
-          if (!woke) {
-            if (id(app) == 0) {
-              id(touch_moved) = false;
-              id(woke_touch) = false;
-              id(open_app).execute(id(menu_sel));
-            }
-            else id(go_home).execute();
-          }
+    on_release:
+      - if:
+          condition:
+            lambda: 'return !id(button_power_armed);'
+          then:
+            - lambda: 'id(button_power_armed) = true; id(button_woke_screen) = false;'
+          else:
+            - if:
+                condition:
+                  lambda: 'return millis() - id(button_press_ms) >= 2000;'
+                then:
+                  - if:
+                      condition:
+                        lambda: 'return !id(watcher_usb_power_present).state;'
+                      then:
+                        - script.execute: power_off_device
+                else:
+                  - if:
+                      condition:
+                        lambda: 'return !id(button_woke_screen);'
+                      then:
+                        - if:
+                            condition:
+                              lambda: 'return id(app) == 0;'
+                            then:
+                              - lambda: 'id(touch_moved) = false; id(woke_touch) = false;'
+                              - script.execute: { id: open_app, idx: !lambda 'return id(menu_sel);' }
+                            else:
+                              - script.execute: go_home
+            - lambda: 'id(button_woke_screen) = false;'
 
 sensor:
   - platform: rotary_encoder
@@ -205,3 +240,13 @@ script:
   - id: menu_show
     then:
       - script.execute: menu_refresh
+
+esphome:
+  on_boot:
+    - priority: -50
+      then:
+        - if:
+            condition:
+              binary_sensor.is_off: front_button
+            then:
+              - lambda: 'id(button_power_armed) = true;'

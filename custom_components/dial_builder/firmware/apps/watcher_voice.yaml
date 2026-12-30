@@ -5,8 +5,7 @@ esphome:
       then:
         - media_player.volume_set:
             id: watcher_media_player
-            volume: 65%
-        - micro_wake_word.start:
+            volume: 76%
 
 i2s_audio:
   - id: watcher_i2s
@@ -14,16 +13,6 @@ i2s_audio:
     i2s_bclk_pin: GPIO11
     i2s_mclk_pin: GPIO10
     full_duplex: true
-
-switch:
-  - platform: gpio
-    id: watcher_codec_pa_power
-    pin:
-      tca9555: io_expander
-      number: 12
-      mode: OUTPUT
-    restore_mode: ALWAYS_ON
-    internal: true
 
 audio_dac:
   - platform: es8311
@@ -85,9 +74,9 @@ media_player:
       sample_rate: 16000
       num_channels: 1
       format: FLAC
-    volume_initial: 65%
+    volume_initial: 76%
     volume_increment: 5%
-    volume_max: 75%
+    volume_max: 76%
 
 voice_assistant:
   id: watcher_voice_assistant
@@ -161,7 +150,6 @@ script:
       - script.execute: show_current
       - script.execute: idle_timer
       - script.execute: wake
-      - micro_wake_word.start:
 
 lvgl:
   pages:

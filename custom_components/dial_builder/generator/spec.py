@@ -248,6 +248,10 @@ class Screen:
     idle_after: int = 0
     idle_brightness: int = 0
     now_playing_after: int = 10
+    screen_off_after: int = 0
+    light_sleep_after: int = 0
+    deep_sleep_after: int = 0
+    power_off_after: int = 0
 
 
 def _screen(raw: dict) -> Screen:
@@ -256,6 +260,10 @@ def _screen(raw: dict) -> Screen:
         idle_after=int(raw.get("idle_after", 0)),
         idle_brightness=int(raw.get("idle_brightness", 0)),
         now_playing_after=int(raw.get("now_playing_after", 10)),
+        screen_off_after=int(raw.get("screen_off_after", 0)),
+        light_sleep_after=int(raw.get("light_sleep_after", 0)),
+        deep_sleep_after=int(raw.get("deep_sleep_after", 0)),
+        power_off_after=int(raw.get("power_off_after", 0)),
     )
     if not 10 <= screen.brightness <= 100:
         raise SpecError("screen: brightness must be between 10 and 100")
@@ -265,6 +273,27 @@ def _screen(raw: dict) -> Screen:
         raise SpecError("screen: idle_brightness must be between 0 and brightness")
     if not 0 <= screen.now_playing_after <= 3600:
         raise SpecError("screen: now_playing_after must be between 0 and 3600 seconds")
+    if any(
+        not 0 <= timeout <= 86400
+        for timeout in (
+            screen.screen_off_after,
+            screen.light_sleep_after,
+            screen.deep_sleep_after,
+            screen.power_off_after,
+        )
+    ):
+        raise SpecError("screen: battery power timers must be between 0 and 86400 seconds")
+    previous = 0
+    for name, timeout in (
+        ("screen_off_after", screen.screen_off_after),
+        ("light_sleep_after", screen.light_sleep_after),
+        ("deep_sleep_after", screen.deep_sleep_after),
+        ("power_off_after", screen.power_off_after),
+    ):
+        if timeout and timeout < previous:
+            raise SpecError("screen: enabled battery power timers must be in increasing order")
+        if timeout:
+            previous = timeout
     return screen
 
 

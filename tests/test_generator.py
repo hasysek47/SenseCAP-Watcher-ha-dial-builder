@@ -42,7 +42,7 @@ def test_watcher_input_and_screen_scale(kitchen):
     assert "id: battery_pct_0" in navigation_yaml
     assert r"\U000F0079" in navigation_yaml
     assert "update_interval: 50ms" in input_yaml
-    assert "id(open_app).execute(id(menu_sel));" in input_yaml
+    assert "id: open_app, idx: !lambda 'return id(menu_sel);'" in input_yaml
     assert "touch_threshold" not in input_yaml
     assert "Rotary turns do not toggle switches" in toggle_yaml
     assert "width: 348" in light_yaml
@@ -148,16 +148,20 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "media_player: watcher_media_player",
         "announcement_pipeline:",
         "media_pipeline:",
-        "volume_initial: 65%",
-        "volume_max: 75%",
-        "number: 12",
+        "volume_initial: 76%",
+        "volume_max: 76%",
         "timeout: 2min",
-        "- micro_wake_word.start:",
         "  on_wake_word_detected:",
         "    - voice_assistant.start:",
     ):
         assert expected in voice
     assert "announcement_volume:" not in voice
+    core = files["dial_builder/core/board.yaml"]
+    assert "number: 12" in core and "watcher_usb_power_present" in core
+    nav = files["dial_builder/dial/navigation.yaml"]
+    assert "esp_light_sleep_start()" in nav
+    assert "id: watcher_deep_sleep" in nav
+    assert "micro_wake_word.start:" in nav
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240
 
@@ -296,12 +300,24 @@ def test_screen_settings_become_entities(kitchen):
         "idle_brightness": 0,
         "dim_after": 0,
         "now_playing_after": 10,
+        "screen_off_after": 0,
+        "light_sleep_after": 0,
+        "deep_sleep_after": 0,
+        "power_off_after": 0,
     }
     assert "name: Wake screen" in nav
     kitchen["screen"] = {"brightness": 60, "idle_after": 30, "now_playing_after": 0}
     kitchen["apps"] = [a for a in kitchen["apps"] if a["type"] != "media"]
     nav = render(parse(kitchen))["dial_builder/kitchen-dial/navigation.yaml"]
-    assert _initial_values(nav) == {"screen_brightness": 60, "idle_brightness": 0, "dim_after": 30}
+    assert _initial_values(nav) == {
+        "screen_brightness": 60,
+        "idle_brightness": 0,
+        "dim_after": 30,
+        "screen_off_after": 0,
+        "light_sleep_after": 0,
+        "deep_sleep_after": 0,
+        "power_off_after": 0,
+    }
 
 
 def test_screen_limits(kitchen):
@@ -310,6 +326,9 @@ def test_screen_limits(kitchen):
         {"idle_after": -1},
         {"brightness": 50, "idle_brightness": 60},
         {"now_playing_after": -5},
+        {"deep_sleep_after": 900, "light_sleep_after": 1800},
+        {"power_off_after": 30, "screen_off_after": 60},
+        {"power_off_after": 86405},
     ):
         kitchen["screen"] = bad
         with pytest.raises(SpecError):

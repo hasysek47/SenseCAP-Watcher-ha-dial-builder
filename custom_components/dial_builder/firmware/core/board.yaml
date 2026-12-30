@@ -70,6 +70,14 @@ switch:
       mode: OUTPUT
     restore_mode: ALWAYS_ON
     internal: true
+  - platform: gpio
+    id: watcher_codec_pa_power
+    pin:
+      tca9555: io_expander
+      number: 12
+      mode: OUTPUT
+    restore_mode: ALWAYS_ON
+    internal: true
   # The board gates the battery divider with TCA9555 P1.7 (pin 15).
   - platform: gpio
     id: battery_adc_enable
@@ -79,6 +87,20 @@ switch:
       mode: OUTPUT
     restore_mode: ALWAYS_ON
     internal: true
+
+binary_sensor:
+  # Watcher VBUS detect is active-low on TCA9555 P0.2.
+  - platform: gpio
+    id: watcher_usb_power_present
+    pin:
+      tca9555: io_expander
+      number: 2
+      inverted: true
+      mode:
+        input: true
+    internal: true
+    on_state:
+      - script.execute: wake
 
 output:
   - platform: ledc
