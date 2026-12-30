@@ -38,7 +38,8 @@ def test_watcher_input_and_screen_scale(kitchen):
     assert "number: 15" in board_yaml
     assert "pin: GPIO3" in board_yaml
     assert "multiply: 4.1" in board_yaml
-    assert "id: battery_lbl" in navigation_yaml
+    assert "id: battery_icon_0" in navigation_yaml
+    assert "id: battery_pct_0" in navigation_yaml
     assert r"\U000F0079" in navigation_yaml
     assert "update_interval: 50ms" in input_yaml
     assert "id(open_app).execute(id(menu_sel));" in input_yaml

@@ -6,7 +6,7 @@ font:
       type: web
       url: ${mdi_font_url}
     size: 24
-    glyphs: ["\U000F0079", "\U000F007A", "\U000F007B", "\U000F007C", "\U000F007D", "\U000F007E", "\U000F007F", "\U000F0080", "\U000F0081", "\U000F0082", "\U000F0083", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "%"]
+    glyphs: ["\U000F0079", "\U000F007A", "\U000F007B", "\U000F007C", "\U000F007D", "\U000F007E", "\U000F007F", "\U000F0080", "\U000F0081", "\U000F0082", "\U000F0083"]
 
 script:
   - id: dial_turn
@@ -196,7 +196,7 @@ script:
   - id: battery_update
     then:
       - lvgl.label.update:
-          id: battery_lbl_0
+          id: battery_icon_0
           text: !lambda |-
             const float pct = id(watcher_battery_percent).state;
             const char *icon;
@@ -211,10 +211,13 @@ script:
             else if (pct < 90) icon = "\U000F0081";
             else if (pct < 100) icon = "\U000F0082";
             else icon = "\U000F0079";
-            return str_sprintf("%s %d%%", icon, (int) lroundf(pct));
+            return icon;
+      - lvgl.label.update:
+          id: battery_pct_0
+          text: !lambda 'return str_sprintf("%d%%", (int) lroundf(id(watcher_battery_percent).state));'
 {% if page2_icons %}
       - lvgl.label.update:
-          id: battery_lbl_1
+          id: battery_icon_1
           text: !lambda |-
             const float pct = id(watcher_battery_percent).state;
             const char *icon;
@@ -229,11 +232,14 @@ script:
             else if (pct < 90) icon = "\U000F0081";
             else if (pct < 100) icon = "\U000F0082";
             else icon = "\U000F0079";
-            return str_sprintf("%s %d%%", icon, (int) lroundf(pct));
+            return icon;
+      - lvgl.label.update:
+          id: battery_pct_1
+          text: !lambda 'return str_sprintf("%d%%", (int) lroundf(id(watcher_battery_percent).state));'
 {% endif %}
 {% if page3_icons %}
       - lvgl.label.update:
-          id: battery_lbl_2
+          id: battery_icon_2
           text: !lambda |-
             const float pct = id(watcher_battery_percent).state;
             const char *icon;
@@ -248,7 +254,10 @@ script:
             else if (pct < 90) icon = "\U000F0081";
             else if (pct < 100) icon = "\U000F0082";
             else icon = "\U000F0079";
-            return str_sprintf("%s %d%%", icon, (int) lroundf(pct));
+            return icon;
+      - lvgl.label.update:
+          id: battery_pct_2
+          text: !lambda 'return str_sprintf("%d%%", (int) lroundf(id(watcher_battery_percent).state));'
 {% endif %}
 
 number:
@@ -357,12 +366,21 @@ lvgl:
             text_color: 0xF2E6B8
             text: {{ apps[0].label|yq }}
         - label:
-            id: battery_lbl_0
+            id: battery_icon_0
             align: CENTER
+            x: -28
             y: {{ page1_label_y + 42 }}
             text_font: battery_status_font
             text_color: 0xA8DADC
-            text: "\U000F0079 100%"
+            text: "\U000F0079"
+        - label:
+            id: battery_pct_0
+            align: CENTER
+            x: 20
+            y: {{ page1_label_y + 42 }}
+            text_font: ui_font_small
+            text_color: 0xA8DADC
+            text: "100%"
 {% if page2_icons %}
     - id: menu_page_1
       bg_color: 0x000000
@@ -405,12 +423,21 @@ lvgl:
             text_color: 0xF2E6B8
             text: {{ page2_icons[0][0].label|yq }}
         - label:
-            id: battery_lbl_1
+            id: battery_icon_1
             align: CENTER
+            x: -28
             y: {{ page2_label_y + 42 }}
             text_font: battery_status_font
             text_color: 0xA8DADC
-            text: "\U000F0079 100%"
+            text: "\U000F0079"
+        - label:
+            id: battery_pct_1
+            align: CENTER
+            x: 20
+            y: {{ page2_label_y + 42 }}
+            text_font: ui_font_small
+            text_color: 0xA8DADC
+            text: "100%"
 {% endif %}
 {% if page3_icons %}
     - id: menu_page_2
@@ -454,10 +481,19 @@ lvgl:
             text_color: 0xF2E6B8
             text: {{ page3_icons[0][0].label|yq }}
         - label:
-            id: battery_lbl_2
+            id: battery_icon_2
             align: CENTER
+            x: -28
             y: {{ page3_label_y + 42 }}
             text_font: battery_status_font
             text_color: 0xA8DADC
-            text: "\U000F0079 100%"
+            text: "\U000F0079"
+        - label:
+            id: battery_pct_2
+            align: CENTER
+            x: 20
+            y: {{ page3_label_y + 42 }}
+            text_font: ui_font_small
+            text_color: 0xA8DADC
+            text: "100%"
 {% endif %}
