@@ -1,4 +1,10 @@
 # Native SenseCAP Watcher voice path. Audio pin/address values are from Seeed's Watcher board config.
+esphome:
+  on_boot:
+    - priority: -90
+      then:
+        - micro_wake_word.start:
+
 i2s_audio:
   - id: watcher_i2s
     i2s_lrclk_pin: GPIO12
