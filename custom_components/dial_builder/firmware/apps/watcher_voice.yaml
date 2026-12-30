@@ -49,7 +49,6 @@ voice_assistant:
   microphone: watcher_microphone
   speaker: watcher_speaker
   micro_wake_word: watcher_wake_word
-  use_wake_word: false
   on_listening:
     - globals.set:
         id: voice_on

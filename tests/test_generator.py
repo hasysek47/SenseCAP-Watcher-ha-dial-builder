@@ -140,6 +140,8 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "model: alexa",
         "voice_assistant.start",
         "micro_wake_word: watcher_wake_word",
+        "  on_wake_word_detected:",
+        "    - voice_assistant.start:",
     ):
         assert expected in voice
     assert spec.friendly_name == "Dial"
