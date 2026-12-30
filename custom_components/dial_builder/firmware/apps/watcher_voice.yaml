@@ -19,7 +19,7 @@ audio_adc:
     id: watcher_es7243e
     i2c_id: main_i2c
     address: 0x14
-    mic_gain: 24DB
+    mic_gain: 24dB
 
 microphone:
   - platform: i2s_audio

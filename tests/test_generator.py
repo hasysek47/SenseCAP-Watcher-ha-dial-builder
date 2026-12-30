@@ -130,6 +130,7 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "platform: es8311",
         "platform: es7243e",
         "address: 0x14",
+        "mic_gain: 24dB",
         "i2s_mclk_pin: GPIO10",
         "i2s_bclk_pin: GPIO11",
         "i2s_lrclk_pin: GPIO12",
