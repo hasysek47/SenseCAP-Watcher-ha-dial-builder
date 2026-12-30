@@ -118,6 +118,28 @@ def test_defaults():
     spec = parse({"name": "dial", "apps": [_app(colour="#e8a41c")]})
     app = spec.apps[0]
     assert (app.label, app.colour, app.icon) == ("A", "0xE8A41C", "mdi:lightbulb")
+
+
+def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
+    spec = parse({"name": "dial", "apps": [_app()], "voice": {"mode": "built_in"}})
+    files = render(spec)
+    device = files["dial.yaml"]
+    assert "file: dial_builder/apps/watcher_voice.yaml" in device
+    voice = files["dial_builder/apps/watcher_voice.yaml"]
+    for expected in (
+        "platform: es8311",
+        "platform: es7243e",
+        "address: 0x14",
+        "i2s_mclk_pin: GPIO10",
+        "i2s_bclk_pin: GPIO11",
+        "i2s_lrclk_pin: GPIO12",
+        "i2s_din_pin: GPIO15",
+        "i2s_dout_pin: GPIO16",
+        "model: okay_nabu",
+        "model: alexa",
+        "voice_assistant.start",
+    ):
+        assert expected in voice
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240
 

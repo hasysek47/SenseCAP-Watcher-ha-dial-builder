@@ -1,0 +1,123 @@
+# Native SenseCAP Watcher voice path. Audio pin/address values are from Seeed's Watcher board config.
+i2s_audio:
+  - id: watcher_i2s
+    i2s_lrclk_pin: GPIO12
+    i2s_bclk_pin: GPIO11
+    i2s_mclk_pin: GPIO10
+
+audio_dac:
+  - platform: es8311
+    id: watcher_es8311
+    i2c_id: main_i2c
+    address: 0x18
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    use_mclk: true
+
+audio_adc:
+  - platform: es7243e
+    id: watcher_es7243e
+    i2c_id: main_i2c
+    address: 0x14
+    mic_gain: 24DB
+
+microphone:
+  - platform: i2s_audio
+    id: watcher_microphone
+    i2s_audio_id: watcher_i2s
+    adc_type: external
+    i2s_din_pin: GPIO15
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    channel: left
+
+speaker:
+  - platform: i2s_audio
+    id: watcher_speaker
+    i2s_audio_id: watcher_i2s
+    dac_type: external
+    audio_dac: watcher_es8311
+    i2s_dout_pin: GPIO16
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    channel: mono
+    buffer_duration: 500ms
+    timeout: never
+
+voice_assistant:
+  id: watcher_voice_assistant
+  microphone: watcher_microphone
+  speaker: watcher_speaker
+  use_wake_word: false
+  on_listening:
+    - globals.set:
+        id: voice_on
+        value: 'true'
+    - script.execute: wake
+    - lvgl.label.update:
+        id: voice_lbl
+        text: "LISTENING"
+    - script.execute: voice_show
+  on_stt_end:
+    - lvgl.label.update:
+        id: voice_lbl
+        text: "THINKING"
+  on_tts_start:
+    - lvgl.label.update:
+        id: voice_lbl
+        text: "SPEAKING"
+  on_end:
+    - script.execute: voice_end
+  on_error:
+    - script.execute: voice_end
+
+micro_wake_word:
+  id: watcher_wake_word
+  microphone:
+    microphone: watcher_microphone
+    channels: [0]
+  models:
+    - model: okay_nabu
+      id: okay_nabu_model
+      probability_cutoff: 0.97
+    - model: alexa
+      id: alexa_model
+      probability_cutoff: 0.90
+  on_wake_word_detected:
+    - voice_assistant.start:
+        wake_word: !lambda 'return wake_word;'
+
+script:
+  - id: voice_show
+    then:
+      - lvgl.page.show: voice_page
+
+  - id: voice_end
+    mode: restart
+    then:
+      - delay: 2s
+      - globals.set:
+          id: voice_on
+          value: 'false'
+      - script.execute: show_current
+      - script.execute: idle_timer
+      - script.execute: wake
+      - micro_wake_word.start:
+
+lvgl:
+  pages:
+    - id: voice_page
+      bg_color: 0x000000
+      widgets:
+        - animimg:
+            id: voice_img
+            align: CENTER
+            duration: 2s
+            src: ${frames}
+        - label:
+            id: voice_lbl
+            align: CENTER
+            y: 142
+            text_font: montserrat_22
+            text_color: 0x4FC3F7
+            text: "READY"

@@ -47,6 +47,7 @@ export interface StoredApp {
 }
 
 export interface StoredVoice {
+  mode?: "external" | "built_in";
   satellite: string;
   colour: string;
   frames: number;
@@ -100,6 +101,7 @@ export interface EditApp {
 
 export interface EditVoice {
   enabled: boolean;
+  mode: "external" | "built_in";
   satellite: string;
   colour: string;
   frames: number;

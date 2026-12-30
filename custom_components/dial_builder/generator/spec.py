@@ -233,7 +233,9 @@ class App:
 
 @dataclass
 class Voice:
-    satellite: str
+    mode: str
+    satellite: str = ""
+    wake_word: str = "okay_nabu"
     colour: str = "0x4FC3F7"
     frames: int = 24
     size: int = 160
@@ -331,10 +333,19 @@ def parse(raw: dict) -> Spec:
 
     voice = None
     if v := raw.get("voice"):
-        if not str(v.get("satellite", "")).startswith("assist_satellite."):
+        mode = str(v.get("mode", "external"))
+        if mode not in ("external", "built_in"):
+            raise SpecError("voice: mode must be external or built_in")
+        satellite = str(v.get("satellite", ""))
+        if mode == "external" and not satellite.startswith("assist_satellite."):
             raise SpecError("voice: satellite must be an assist_satellite entity")
+        wake_word = str(v.get("wake_word", "okay_nabu"))
+        if wake_word not in ("alexa", "okay_nabu"):
+            raise SpecError("voice: wake_word must be alexa or okay_nabu")
         voice = Voice(
-            satellite=v["satellite"],
+            mode=mode,
+            satellite=satellite,
+            wake_word=wake_word,
             colour=_colour(v.get("colour", "0x4FC3F7"), "voice"),
             frames=int(v.get("frames", 24)),
             size=int(v.get("size", 160)),

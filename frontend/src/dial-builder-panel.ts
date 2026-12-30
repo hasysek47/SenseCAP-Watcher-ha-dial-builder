@@ -67,6 +67,7 @@ function toEdit(app: StoredApp): EditApp {
 function toEditVoice(voice: StoredVoice | null, meta: Meta): EditVoice {
   return {
     enabled: !!voice,
+    mode: voice?.mode || "external",
     satellite: voice?.satellite || "",
     colour: toHash(voice?.colour || meta.voice_colour),
     frames: voice?.frames || 24,
@@ -271,6 +272,7 @@ class DialBuilderPanel extends LitElement {
         apps: this.apps.map(({ styled, ...a }) => ({ ...a, playlists: a.type === "media" ? a.playlists : undefined })),
         voice: voice.enabled
           ? {
+              mode: voice.mode,
               satellite: voice.satellite,
               colour: voice.colour,
               frames: voice.frames,
@@ -781,21 +783,25 @@ class DialBuilderPanel extends LitElement {
         ? html`
             <label>
               Assistant mode
-              <select .value=${"external"} disabled aria-label="Assistant mode">
-                <option value="external">External Home Assistant Assist</option>
-                <option value="built_in" disabled>Built-in wake word (hardware validation pending)</option>
+              <select
+                .value=${voice.mode}
+                @change=${(e: Event) => this.updateVoice({ mode: (e.target as HTMLSelectElement).value as EditVoice["mode"] })}
+              >
+                <option value="external">External Home Assistant Assist satellite</option>
+                <option value="built_in">Built-in Voice Assist (Watcher microphone and speaker)</option>
               </select>
             </label>
-            <p class="hint">Built-in wake-word mode will be enabled after the Watcher audio codec and I²S configuration are verified.</p>
-            <label>
-              External Assist satellite
-              <dial-entity-picker
-                .hass=${this.hass}
-                .domains=${["assist_satellite"]}
-                .value=${voice.satellite}
-                @value-changed=${(e: CustomEvent) => this.updateVoice({ satellite: e.detail })}
-              ></dial-entity-picker>
-            </label>
+            ${voice.mode === "external"
+              ? html`<label>
+                  External Assist satellite
+                  <dial-entity-picker
+                    .hass=${this.hass}
+                    .domains=${["assist_satellite"]}
+                    .value=${voice.satellite}
+                    @value-changed=${(e: CustomEvent) => this.updateVoice({ satellite: e.detail })}
+                  ></dial-entity-picker>
+                </label>`
+              : html`<p class="hint">Built-in mode listens for “alexa” or “okay nabu” and sends the command to the Home Assistant Assist pipeline.</p>`}
             <div class="row">
               <label class="grow">
                 Frames: ${voice.frames}

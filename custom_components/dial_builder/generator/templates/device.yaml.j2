@@ -37,11 +37,18 @@ packages:
 {% endfor %}
 {% endfor %}
 {% if s.voice %}
+{% if s.voice.mode == "built_in" %}
+  voice: !include
+    file: dial_builder/apps/watcher_voice.yaml
+    vars:
+      frames: [{{ frames|join(", ") }}]
+{% else %}
   voice: !include
     file: dial_builder/apps/voice.yaml
     vars:
       satellite: {{ s.voice.satellite }}
       colour: "{{ s.voice.colour }}"
       frames: [{{ frames|join(", ") }}]
+{% endif %}
 {% endif %}
   custom: !include dial_builder/{{ s.name }}/custom.yaml

@@ -158,12 +158,16 @@ def store_gif(hass: HomeAssistant, entry_data: dict, file_id: str) -> str | None
 async def build_voice(
     hass: HomeAssistant, entry_data: dict, user_input: dict[str, Any], current: dict | None
 ) -> tuple[dict | None, dict[str, str]]:
-    """Voice settings from submitted values. No satellite turns the voice screen off."""
-    if not user_input.get("satellite"):
-        return None, {}
+    """Voice settings from submitted values. Disabled screen is represented by no voice config."""
+    mode = str(user_input.get("mode", "external"))
+    if mode not in ("external", "built_in"):
+        return None, {"mode": "invalid_mode"}
+    if mode == "external" and not user_input.get("satellite"):
+        return None, {"satellite": "required"}
     current = current or {}
     voice = {
-        "satellite": user_input["satellite"],
+        "mode": mode,
+        "satellite": user_input.get("satellite", ""),
         "colour": hex_colour(user_input["colour"]),
         "frames": int(user_input["frames"]),
     }
