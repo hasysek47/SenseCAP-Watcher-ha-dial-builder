@@ -134,17 +134,30 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "i2s_mclk_pin: GPIO10",
         "i2s_bclk_pin: GPIO11",
         "i2s_lrclk_pin: GPIO12",
+        "full_duplex: true",
         "i2s_din_pin: GPIO15",
+        "channel: right",
         "i2s_dout_pin: GPIO16",
         "model: okay_nabu",
         "model: alexa",
+        "gain_factor: 4",
+        "task_core: 1",
+        "ring_buffer_duration: 500ms",
         "voice_assistant.start",
         "micro_wake_word: watcher_wake_word",
+        "media_player: watcher_media_player",
+        "announcement_pipeline:",
+        "media_pipeline:",
+        "volume_initial: 65%",
+        "volume_max: 75%",
+        "number: 12",
+        "timeout: 2min",
         "- micro_wake_word.start:",
         "  on_wake_word_detected:",
         "    - voice_assistant.start:",
     ):
         assert expected in voice
+    assert "announcement_volume:" not in voice
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240
 

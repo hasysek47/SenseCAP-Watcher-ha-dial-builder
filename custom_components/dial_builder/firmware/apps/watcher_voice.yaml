@@ -3,6 +3,9 @@ esphome:
   on_boot:
     - priority: -90
       then:
+        - media_player.volume_set:
+            id: watcher_media_player
+            volume: 65%
         - micro_wake_word.start:
 
 i2s_audio:
@@ -10,6 +13,17 @@ i2s_audio:
     i2s_lrclk_pin: GPIO12
     i2s_bclk_pin: GPIO11
     i2s_mclk_pin: GPIO10
+    full_duplex: true
+
+switch:
+  - platform: gpio
+    id: watcher_codec_pa_power
+    pin:
+      tca9555: io_expander
+      number: 12
+      mode: OUTPUT
+    restore_mode: ALWAYS_ON
+    internal: true
 
 audio_dac:
   - platform: es8311
@@ -35,7 +49,7 @@ microphone:
     i2s_din_pin: GPIO15
     sample_rate: 16000
     bits_per_sample: 16bit
-    channel: left
+    channel: right
 
 speaker:
   - platform: i2s_audio
@@ -50,11 +64,38 @@ speaker:
     buffer_duration: 500ms
     timeout: never
 
+  - platform: mixer
+    id: watcher_audio_mixer
+    output_speaker: watcher_speaker
+    source_speakers:
+      - id: watcher_media_input
+      - id: watcher_announcement_input
+
+media_player:
+  - platform: speaker
+    id: watcher_media_player
+    name: "${friendly_name} Media Player"
+    announcement_pipeline:
+      speaker: watcher_announcement_input
+      sample_rate: 16000
+      num_channels: 1
+      format: FLAC
+    media_pipeline:
+      speaker: watcher_media_input
+      sample_rate: 16000
+      num_channels: 1
+      format: FLAC
+    volume_initial: 65%
+    volume_increment: 5%
+    volume_max: 75%
+
 voice_assistant:
   id: watcher_voice_assistant
   microphone: watcher_microphone
-  speaker: watcher_speaker
   micro_wake_word: watcher_wake_word
+  media_player: watcher_media_player
+  noise_suppression_level: 2
+  auto_gain: 6dBFS
   on_listening:
     - globals.set:
         id: voice_on
@@ -82,13 +123,16 @@ micro_wake_word:
   microphone:
     microphone: watcher_microphone
     channels: [0]
+    gain_factor: 4
+  task_core: 1
+  ring_buffer_duration: 500ms
   models:
     - model: okay_nabu
       id: okay_nabu_model
-      probability_cutoff: 0.97
+      probability_cutoff: 0.90
     - model: alexa
       id: alexa_model
-      probability_cutoff: 0.90
+      probability_cutoff: 0.82
   on_wake_word_detected:
     - voice_assistant.start:
         wake_word: !lambda 'return wake_word;'
@@ -101,7 +145,16 @@ script:
   - id: voice_end
     mode: restart
     then:
-      - delay: 2s
+      - wait_until:
+          condition:
+            media_player.is_announcing:
+          timeout: 20s
+      - wait_until:
+          condition:
+            not:
+              media_player.is_announcing:
+          timeout: 2min
+      - delay: 300ms
       - globals.set:
           id: voice_on
           value: 'false'
