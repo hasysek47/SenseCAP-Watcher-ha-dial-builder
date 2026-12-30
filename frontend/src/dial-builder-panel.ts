@@ -779,7 +779,14 @@ class DialBuilderPanel extends LitElement {
       </label>
       ${voice.enabled
         ? html`
-            <p class="hint">Built-in wake-word voice is not enabled yet; this mode uses a satellite configured in Home Assistant.</p>
+            <label>
+              Assistant mode
+              <select .value=${"external"} disabled aria-label="Assistant mode">
+                <option value="external">External Home Assistant Assist</option>
+                <option value="built_in" disabled>Built-in wake word (hardware validation pending)</option>
+              </select>
+            </label>
+            <p class="hint">Built-in wake-word mode will be enabled after the Watcher audio codec and I²S configuration are verified.</p>
             <label>
               External Assist satellite
               <dial-entity-picker
