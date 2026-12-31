@@ -114,7 +114,24 @@ lvgl:
             min_value: 0
             max_value: 100
             value: 0
-            adjustable: false
+            adjustable: true
+            knob:
+              radius: 12
+              bg_color: 0xFFFFFF
+              bg_opa: COVER
+              border_width: 3
+              border_color: 0xFFC940
+            on_press:
+              - lambda: 'id(touch_arc_drag) = true;'
+            on_change:
+              - lambda: |-
+                  id(${key}_pct) = x;
+                  if (id(${key}_pct) > 0) id(${key}_last) = id(${key}_pct);
+              - script.execute: ${key}_refresh
+              - script.execute: ${key}_send
+              - script.execute: idle_timer
+            on_release:
+              - lambda: 'id(touch_arc_drag) = false;'
         - label:
             align: CENTER
             y: -82

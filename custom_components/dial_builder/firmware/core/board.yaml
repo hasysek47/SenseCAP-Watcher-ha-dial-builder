@@ -8,7 +8,7 @@ esphome:
     - priority: -100
       then:
         - script.execute: wake
-        - script.execute: go_home
+        - script.execute: boot_splash
         - script.execute: touch_retry
 
 esp32:

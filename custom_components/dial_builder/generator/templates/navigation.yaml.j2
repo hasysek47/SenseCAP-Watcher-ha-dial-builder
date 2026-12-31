@@ -62,6 +62,13 @@ script:
 {% endfor %}
           }
 
+  - id: boot_splash
+    mode: restart
+    then:
+      - lvgl.page.show: boot_page
+      - delay: 2500ms
+      - script.execute: go_home
+
   - id: wake
     then:
       - globals.set:
@@ -268,23 +275,21 @@ script:
   - id: idle_timer
     mode: restart
     then:
-{% if media %}
+      - delay: 15s
       - if:
           condition:
-            lambda: 'return id(now_playing_after).state > 0;'
-          then:
-            - delay: !lambda 'return id(now_playing_after).state * 1000;'
-            - if:
-                condition:
-                  lambda: 'return id({{ media.key }}_state).state == "playing" && !(id(app) == {{ media_index }} && id({{ media.key }}_sub) == 0);'
-                then:
-                  - globals.set:
-                      id: app
-                      value: '{{ media_index }}'
-                  - script.execute: { id: {{ media.key }}_open, sub: 0 }
-{% else %}
-      - delay: 1s
+            lambda: |-
+              return id(app) != 0 && !id(voice_on)
+{% if media %}
+{% for a in apps %}
+{% if a.key == media.key %}
+                  && id(app) != {{ loop.index }}
 {% endif %}
+{% endfor %}
+{% endif %}
+                  ;
+          then:
+            - script.execute: go_home
 
   - id: menu_turn
     parameters:
@@ -519,21 +524,6 @@ number:
     initial_value: {{ screen.power_off_after }}
     on_value:
       - script.execute: wake
-{% if media %}
-  - platform: template
-    id: now_playing_after
-    name: Show music after
-    icon: mdi:music-clock-outline
-    entity_category: config
-    unit_of_measurement: s
-    min_value: 0
-    max_value: 3600
-    step: 5
-    mode: box
-    optimistic: true
-    initial_value: {{ screen.now_playing_after }}
-{% endif %}
-
 deep_sleep:
   id: watcher_deep_sleep
   wakeup_pin:
@@ -556,6 +546,27 @@ button:
 
 lvgl:
   pages:
+    - id: boot_page
+      bg_color: 0x000000
+      widgets:
+        - label:
+            align: CENTER
+            y: -40
+            text_font: montserrat_48
+            text_color: 0x4FC3F7
+            text: "WATCHER"
+        - label:
+            align: CENTER
+            y: 35
+            text_font: ui_font
+            text_color: 0xF2E6B8
+            text: "SYSTEM GOTOWY"
+        - label:
+            align: CENTER
+            y: 82
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+            text: "PUSC PRZYCISK"
     - id: menu_page_0
       bg_color: 0x000000
       widgets:

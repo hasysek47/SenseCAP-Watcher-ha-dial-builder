@@ -57,6 +57,13 @@ script:
             case 4: id(table_show).execute(); break;
           }
 
+  - id: boot_splash
+    mode: restart
+    then:
+      - lvgl.page.show: boot_page
+      - delay: 2500ms
+      - script.execute: go_home
+
   - id: wake
     then:
       - globals.set:
@@ -239,19 +246,15 @@ script:
   - id: idle_timer
     mode: restart
     then:
+      - delay: 15s
       - if:
           condition:
-            lambda: 'return id(now_playing_after).state > 0;'
+            lambda: |-
+              return id(app) != 0 && !id(voice_on)
+                  && id(app) != 2
+                  ;
           then:
-            - delay: !lambda 'return id(now_playing_after).state * 1000;'
-            - if:
-                condition:
-                  lambda: 'return id(music_state).state == "playing" && !(id(app) == 2 && id(music_sub) == 0);'
-                then:
-                  - globals.set:
-                      id: app
-                      value: '2'
-                  - script.execute: { id: music_open, sub: 0 }
+            - script.execute: go_home
 
   - id: menu_turn
     parameters:
@@ -410,19 +413,6 @@ number:
     initial_value: 0
     on_value:
       - script.execute: wake
-  - platform: template
-    id: now_playing_after
-    name: Show music after
-    icon: mdi:music-clock-outline
-    entity_category: config
-    unit_of_measurement: s
-    min_value: 0
-    max_value: 3600
-    step: 5
-    mode: box
-    optimistic: true
-    initial_value: 10
-
 deep_sleep:
   id: watcher_deep_sleep
   wakeup_pin:
@@ -445,6 +435,27 @@ button:
 
 lvgl:
   pages:
+    - id: boot_page
+      bg_color: 0x000000
+      widgets:
+        - label:
+            align: CENTER
+            y: -40
+            text_font: montserrat_48
+            text_color: 0x4FC3F7
+            text: "WATCHER"
+        - label:
+            align: CENTER
+            y: 35
+            text_font: ui_font
+            text_color: 0xF2E6B8
+            text: "SYSTEM GOTOWY"
+        - label:
+            align: CENTER
+            y: 82
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+            text: "PUSC PRZYCISK"
     - id: menu_page_0
       bg_color: 0x000000
       widgets:
