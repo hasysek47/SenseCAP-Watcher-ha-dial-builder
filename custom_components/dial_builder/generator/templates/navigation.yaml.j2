@@ -155,6 +155,15 @@ script:
   - id: battery_idle_timer
     mode: restart
     then:
+      - delay: 2s
+      - if:
+          condition:
+            lambda: 'return id(watcher_usb_power_present).state;'
+          then:
+            - logger.log:
+                level: INFO
+                tag: dial_power
+                format: "Battery sleep timers paused: USB power is present"
       - if:
           condition:
             lambda: 'return !id(watcher_usb_power_present).state && id(screen_off_after).state > 0;'
@@ -193,8 +202,8 @@ script:
                     - not:
                         voice_assistant.is_running:
                           id: watcher_voice_assistant
-                    - speaker.is_stopped:
-                        id: watcher_assist_input
+                    - not:
+                        media_player.is_announcing:
 {% endif %}
                 then:
                   - globals.set:
@@ -270,8 +279,8 @@ script:
                     - not:
                         voice_assistant.is_running:
                           id: watcher_voice_assistant
-                    - speaker.is_stopped:
-                        id: watcher_assist_input
+                    - not:
+                        media_player.is_announcing:
 {% endif %}
                 then:
                   - globals.set:

@@ -133,6 +133,15 @@ script:
   - id: battery_idle_timer
     mode: restart
     then:
+      - delay: 2s
+      - if:
+          condition:
+            lambda: 'return id(watcher_usb_power_present).state;'
+          then:
+            - logger.log:
+                level: INFO
+                tag: dial_power
+                format: "Battery sleep timers paused: USB power is present"
       - if:
           condition:
             lambda: 'return !id(watcher_usb_power_present).state && id(screen_off_after).state > 0;'

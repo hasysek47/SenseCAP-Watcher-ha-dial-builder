@@ -156,24 +156,19 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "ring_buffer_duration: 500ms",
         "voice_assistant.start",
         "micro_wake_word: watcher_wake_word",
-        "speaker: watcher_assist_input",
-        "use_wake_word: true",
-        "wake_word_audio: {}",
+        "media_player: watcher_media_player",
         "on_stt_vad_start:",
-        "on_wake_word_rejected:",
-        "speaker.volume_set:",
+        "watcher_tts_pending",
+        "media_player.is_announcing:",
         "volume_initial: 100%",
         "volume_max: 100%",
         "announcement_volume: 100%",
         "volume: 100%",
         "watcher_assist_had_speech",
         "watcher_mww_ready",
-        "timeout: 15s",
-        "on_tts_stream_end:",
         "internal: false",
         "announcement_pipeline:",
         "media_pipeline:",
-        "timeout: 90s",
         "  on_wake_word_detected:",
         "    - voice_assistant.start:",
     ):
@@ -185,6 +180,7 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
     assert "id: watcher_deep_sleep" in nav
     assert "micro_wake_word.start:" in nav
     assert "speaker.stop:" in nav and "id: watcher_speaker" in nav
+    assert "media_player.is_announcing:" in nav
     assert 'format: "Entering ESP32 light sleep"' in nav
     assert 'ESP_LOGI("dial_power", "Light sleep returned, result=%d"' in nav
     assert "id: watcher_audio_mixer" not in nav

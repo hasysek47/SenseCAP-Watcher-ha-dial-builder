@@ -6,9 +6,6 @@ esphome:
         - media_player.volume_set:
             id: watcher_media_player
             volume: 100%
-        - speaker.volume_set:
-            id: watcher_assist_input
-            volume: 100%
         # Let the display, microphone and wake-word component finish setup first.
         - delay: 5s
         - globals.set:
@@ -23,7 +20,7 @@ esphome:
               - micro_wake_word.start:
 
 globals:
-  - id: watcher_tts_stream_active
+  - id: watcher_tts_pending
     type: bool
     initial_value: 'false'
   - id: watcher_mww_ready
@@ -85,8 +82,6 @@ speaker:
     source_speakers:
       - id: watcher_media_input
       - id: watcher_announcement_input
-      - id: watcher_assist_input
-        timeout: 15s
 
 media_player:
   - platform: speaker
@@ -111,12 +106,11 @@ voice_assistant:
   id: watcher_voice_assistant
   microphone: watcher_microphone
   micro_wake_word: watcher_wake_word
-  speaker: watcher_assist_input
-  use_wake_word: true
-  wake_word_audio: {}
+  media_player: watcher_media_player
   noise_suppression_level: 2
   auto_gain: 6dBFS
   on_listening:
+    - logger.log: "Watcher Assist is listening"
     - globals.set:
         id: voice_on
         value: 'true'
@@ -124,6 +118,7 @@ voice_assistant:
         id: watcher_assist_had_speech
         value: 'false'
   on_stt_vad_start:
+    - logger.log: "Watcher detected speech activity"
     - globals.set:
         id: watcher_assist_had_speech
         value: 'true'
@@ -132,7 +127,10 @@ voice_assistant:
         id: voice_lbl
         text: "LISTENING"
     - script.execute: voice_show
+  on_stt_vad_end:
+    - logger.log: "Watcher speech activity ended"
   on_stt_end:
+    - logger.log: "Watcher STT completed"
     - globals.set:
         id: watcher_assist_had_speech
         value: 'true'
@@ -142,21 +140,22 @@ voice_assistant:
         id: voice_lbl
         text: "THINKING"
   on_tts_start:
+    - logger.log: "Watcher Assist TTS started"
     - globals.set:
-        id: watcher_tts_stream_active
+        id: watcher_tts_pending
         value: 'true'
     - lvgl.label.update:
         id: voice_lbl
         text: "SPEAKING"
-  on_tts_stream_end:
-    - globals.set:
-        id: watcher_tts_stream_active
-        value: 'false'
+  on_tts_end:
+    - logger.log: "Watcher Assist TTS generation ended"
   on_end:
-    - script.execute: voice_end
-  on_wake_word_rejected:
+    - logger.log: "Watcher Assist session ended"
     - script.execute: voice_end
   on_error:
+    - logger.log:
+        format: "Watcher Assist error: %s"
+        args: [code.c_str()]
     - script.execute: voice_end
 
 micro_wake_word:
@@ -178,6 +177,9 @@ micro_wake_word:
       internal: false
       probability_cutoff: 0.93
   on_wake_word_detected:
+    - logger.log:
+        format: "Watcher wake word detected: %s"
+        args: [wake_word.c_str()]
     - globals.set:
         id: watcher_assist_had_speech
         value: 'false'
@@ -192,16 +194,23 @@ script:
   - id: voice_end
     mode: restart
     then:
-      - wait_until:
+      - if:
           condition:
-            lambda: 'return !id(watcher_tts_stream_active);'
-          timeout: 90s
-      - wait_until:
-          condition:
-            speaker.is_stopped:
-              id: watcher_assist_input
-          timeout: 10s
-      - delay: 100ms
+            lambda: 'return id(watcher_tts_pending);'
+          then:
+            - wait_until:
+                condition:
+                  media_player.is_announcing:
+                timeout: 20s
+            - wait_until:
+                condition:
+                  not:
+                    media_player.is_announcing:
+                timeout: 2min
+            - globals.set:
+                id: watcher_tts_pending
+                value: 'false'
+      - delay: 300ms
       - globals.set:
           id: voice_on
           value: 'false'
