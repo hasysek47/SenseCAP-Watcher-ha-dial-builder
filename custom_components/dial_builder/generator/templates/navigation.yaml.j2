@@ -139,7 +139,7 @@ script:
 {% if voice and voice.mode == "built_in" %}
             - micro_wake_word.stop:
             - speaker.stop:
-                id: watcher_audio_mixer
+                id: watcher_speaker
 {% endif %}
             - globals.set:
                 id: screen_forced_off
@@ -206,7 +206,7 @@ script:
 {% if voice and voice.mode == "built_in" %}
                   - micro_wake_word.stop:
                   - speaker.stop:
-                      id: watcher_audio_mixer
+                      id: watcher_speaker
 {% endif %}
                   - switch.turn_off: watcher_codec_pa_power
                   - lambda: |-
@@ -278,7 +278,7 @@ script:
 {% if voice and voice.mode == "built_in" %}
                   - micro_wake_word.stop:
                   - speaker.stop:
-                      id: watcher_audio_mixer
+                      id: watcher_speaker
 {% endif %}
                   - switch.turn_off: lcd_power
                   - switch.turn_off: battery_adc_enable

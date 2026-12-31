@@ -176,6 +176,8 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
     assert "esp_light_sleep_start()" in nav
     assert "id: watcher_deep_sleep" in nav
     assert "micro_wake_word.start:" in nav
+    assert "speaker.stop:" in nav and "id: watcher_speaker" in nav
+    assert "id: watcher_audio_mixer" not in nav
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240
 
