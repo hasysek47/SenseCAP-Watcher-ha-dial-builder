@@ -3,15 +3,33 @@ esphome:
   on_boot:
     - priority: -90
       then:
-        - speaker.volume_set:
-            id: watcher_assist_input
-            volume: 76%
         - media_player.volume_set:
             id: watcher_media_player
-            volume: 76%
+            volume: 100%
+        - speaker.volume_set:
+            id: watcher_assist_input
+            volume: 100%
+        # Let the display, microphone and wake-word component finish setup first.
+        - delay: 5s
+        - globals.set:
+            id: watcher_mww_ready
+            value: 'true'
+        - if:
+            condition:
+              not:
+                micro_wake_word.is_running:
+                  id: watcher_wake_word
+            then:
+              - micro_wake_word.start:
 
 globals:
   - id: watcher_tts_stream_active
+    type: bool
+    initial_value: 'false'
+  - id: watcher_mww_ready
+    type: bool
+    initial_value: 'false'
+  - id: watcher_assist_had_speech
     type: bool
     initial_value: 'false'
 
@@ -84,10 +102,10 @@ media_player:
       sample_rate: 16000
       num_channels: 1
       format: FLAC
-    volume_initial: 76%
+    volume_initial: 100%
     volume_increment: 5%
-    volume_max: 76%
-    announcement_volume: 76%
+    volume_max: 100%
+    announcement_volume: 100%
 
 voice_assistant:
   id: watcher_voice_assistant
@@ -95,11 +113,19 @@ voice_assistant:
   micro_wake_word: watcher_wake_word
   speaker: watcher_assist_input
   use_wake_word: true
+  wake_word_audio: {}
   noise_suppression_level: 2
   auto_gain: 6dBFS
   on_listening:
     - globals.set:
         id: voice_on
+        value: 'true'
+    - globals.set:
+        id: watcher_assist_had_speech
+        value: 'false'
+  on_stt_vad_start:
+    - globals.set:
+        id: watcher_assist_had_speech
         value: 'true'
     - script.execute: wake
     - lvgl.label.update:
@@ -107,6 +133,11 @@ voice_assistant:
         text: "LISTENING"
     - script.execute: voice_show
   on_stt_end:
+    - globals.set:
+        id: watcher_assist_had_speech
+        value: 'true'
+    - script.execute: wake
+    - script.execute: voice_show
     - lvgl.label.update:
         id: voice_lbl
         text: "THINKING"
@@ -122,6 +153,8 @@ voice_assistant:
         id: watcher_tts_stream_active
         value: 'false'
   on_end:
+    - script.execute: voice_end
+  on_wake_word_rejected:
     - script.execute: voice_end
   on_error:
     - script.execute: voice_end
@@ -144,6 +177,9 @@ micro_wake_word:
       internal: false
       probability_cutoff: 0.82
   on_wake_word_detected:
+    - globals.set:
+        id: watcher_assist_had_speech
+        value: 'false'
     - voice_assistant.start:
         wake_word: !lambda 'return wake_word;'
 
@@ -169,8 +205,30 @@ script:
           id: voice_on
           value: 'false'
       - script.execute: show_current
-      - script.execute: idle_timer
-      - script.execute: wake
+      - if:
+          condition:
+            lambda: 'return id(watcher_assist_had_speech);'
+          then:
+            - script.execute: idle_timer
+            - script.execute: wake
+          else:
+            # Ignore an empty/false wake-word hit: do not wake the screen or
+            # restart the battery-idle countdown. Keep the detector available.
+            - if:
+                condition:
+                  not:
+                    script.is_running: battery_idle_timer
+                then:
+                  - script.execute: battery_idle_timer
+            - if:
+                condition:
+                  and:
+                    - lambda: 'return id(watcher_mww_ready);'
+                    - not:
+                        micro_wake_word.is_running:
+                          id: watcher_wake_word
+                then:
+                  - micro_wake_word.start:
 
 lvgl:
   pages:

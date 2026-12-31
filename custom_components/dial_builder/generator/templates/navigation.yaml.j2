@@ -99,6 +99,7 @@ script:
           condition:
             and:
               - lambda: 'return !id(voice_on);'
+              - lambda: 'return id(watcher_mww_ready);'
               - not:
                   micro_wake_word.is_running:
                     id: watcher_wake_word
