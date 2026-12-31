@@ -155,6 +155,7 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "voice_assistant.start",
         "micro_wake_word: watcher_wake_word",
         "speaker: watcher_assist_input",
+        "use_wake_word: true",
         "speaker.volume_set:",
         "timeout: 15s",
         "on_tts_stream_end:",
