@@ -29,16 +29,6 @@ const INSTALL_ERRORS: Record<string, string> = {
     "The Dial didn't take the update. Check it's on and connected to Wi-Fi. A new Dial needs its first install over USB from ESPHome Builder.",
 };
 const MAX_LOG = 400;
-const NOW_PLAYING_CHOICES: [number, string][] = [
-  [0, "Never"],
-  [5, "5 seconds"],
-  [10, "10 seconds"],
-  [20, "20 seconds"],
-  [30, "30 seconds"],
-  [60, "1 minute"],
-  [120, "2 minutes"],
-  [300, "5 minutes"],
-];
 const IDLE_CHOICES: [number, string][] = [
   [0, "Never"],
   [15, "15 seconds"],
@@ -48,20 +38,6 @@ const IDLE_CHOICES: [number, string][] = [
   [300, "5 minutes"],
   [600, "10 minutes"],
 ];
-const BATTERY_CHOICES: [number, string][] = [
-  [0, "Disabled"],
-  [30, "30 seconds"],
-  [60, "1 minute"],
-  [300, "5 minutes"],
-  [600, "10 minutes"],
-  [900, "15 minutes"],
-  [1800, "30 minutes"],
-  [3600, "1 hour"],
-  [7200, "2 hours"],
-  [14400, "4 hours"],
-  [28800, "8 hours"],
-];
-
 const toHash = (colour: string) => "#" + colour.replace(/^0x/i, "").toLowerCase();
 
 function toEdit(app: StoredApp): EditApp {
@@ -751,7 +727,7 @@ class DialBuilderPanel extends LitElement {
     `;
     const choose = (
       label: string,
-      key: "idle_after" | "now_playing_after" | "screen_off_after" | "light_sleep_after" | "deep_sleep_after" | "power_off_after",
+      key: "idle_after",
       choices: [number, string][],
     ) => html`
       <label>
@@ -764,10 +740,6 @@ class DialBuilderPanel extends LitElement {
     return html`<div class="card">
       <h2>Screen</h2>
       ${slider("Brightness", "brightness", 10, 100)}
-      ${this.apps.some((a) => a.type === "media")
-        ? html`${choose("While music plays, show it again after", "now_playing_after", NOW_PLAYING_CHOICES)}
-            <p class="hint">How long the Dial waits after you last touch it before going back to the playing track.</p>`
-        : nothing}
       ${choose("When idle, dim after", "idle_after", IDLE_CHOICES)}
       ${screen.idle_after
         ? html`${slider("Idle brightness", "idle_brightness", 0, screen.brightness)}
@@ -776,19 +748,9 @@ class DialBuilderPanel extends LitElement {
               screen, so nothing gets pressed by accident.
             </p>`
         : nothing}
-      <h3>Battery power saving</h3>
-      ${choose("Turn screen off after", "screen_off_after", BATTERY_CHOICES)}
-      ${choose("Enter light sleep after", "light_sleep_after", BATTERY_CHOICES)}
-      ${choose("Enter deep sleep after", "deep_sleep_after", BATTERY_CHOICES)}
-      ${choose("Power off after", "power_off_after", BATTERY_CHOICES)}
       <p class="hint">
-        These timers run only on battery. Disabled by default. In light sleep, touch and encoder activity wake the Dial;
-        in deep sleep, wake with the encoder button (rotation cannot wake deep sleep). Hold the encoder button for 2
-        seconds to power off or turn the Watcher back on. Set enabled timers from shortest to longest.
-      </p>
-      <p class="hint">
-        These settings are also entities on the Dial's device page in Home Assistant, with a Wake screen button, so
-        automations can change them. After a restart the Dial goes back to the values set here.
+        Battery screen-off, light-sleep, deep-sleep and power-off timers are configured from the Dial's device page in
+        Home Assistant. They are saved on the device and can be changed there without rewriting this screen setup.
       </p>
     </div>`;
   }

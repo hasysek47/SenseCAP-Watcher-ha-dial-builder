@@ -10,6 +10,11 @@ esphome:
             id: watcher_media_player
             volume: 76%
 
+globals:
+  - id: watcher_tts_stream_active
+    type: bool
+    initial_value: 'false'
+
 i2s_audio:
   - id: watcher_i2s
     i2s_lrclk_pin: GPIO12
@@ -59,6 +64,7 @@ speaker:
   - platform: mixer
     id: watcher_audio_mixer
     output_speaker: watcher_speaker
+    timeout: 15s
     source_speakers:
       - id: watcher_media_input
       - id: watcher_announcement_input
@@ -104,9 +110,16 @@ voice_assistant:
         id: voice_lbl
         text: "THINKING"
   on_tts_start:
+    - globals.set:
+        id: watcher_tts_stream_active
+        value: 'true'
     - lvgl.label.update:
         id: voice_lbl
         text: "SPEAKING"
+  on_tts_stream_end:
+    - globals.set:
+        id: watcher_tts_stream_active
+        value: 'false'
   on_end:
     - script.execute: voice_end
   on_error:
@@ -123,9 +136,11 @@ micro_wake_word:
   models:
     - model: okay_nabu
       id: okay_nabu_model
+      internal: false
       probability_cutoff: 0.90
     - model: alexa
       id: alexa_model
+      internal: false
       probability_cutoff: 0.82
   on_wake_word_detected:
     - voice_assistant.start:
@@ -141,10 +156,14 @@ script:
     then:
       - wait_until:
           condition:
+            lambda: 'return !id(watcher_tts_stream_active);'
+          timeout: 90s
+      - wait_until:
+          condition:
             speaker.is_stopped:
               id: watcher_assist_input
-          timeout: 2min
-      - delay: 300ms
+          timeout: 10s
+      - delay: 100ms
       - globals.set:
           id: voice_on
           value: 'false'

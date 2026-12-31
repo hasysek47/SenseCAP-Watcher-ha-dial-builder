@@ -49,9 +49,13 @@ def test_watcher_input_and_screen_scale(kitchen):
     assert "width: 354" in media_yaml
     assert "adjustable: true" in light_yaml and "on_change:" in light_yaml
     assert "adjustable: true" in media_yaml and "on_change:" in media_yaml
+    assert "change_rate: 2880" in light_yaml and "change_rate: 2880" in media_yaml
     assert "touch_arc_drag" in input_yaml and "script.execute: idle_timer" in input_yaml
     assert "id: boot_page" in navigation_yaml and 'text: "PUSC PRZYCISK"' in navigation_yaml
     assert "delay: 15s" in navigation_yaml and "&& id(app) != 2" in navigation_yaml
+    for timer in ("screen_off_after", "light_sleep_after", "deep_sleep_after", "power_off_after"):
+        assert f"id: {timer}" in navigation_yaml
+        assert "restore_value: true" in navigation_yaml
 
 
 def test_menu_pages_keep_six_large_icons_per_page_and_swipe_three_pages():
@@ -152,13 +156,16 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "micro_wake_word: watcher_wake_word",
         "speaker: watcher_assist_input",
         "speaker.volume_set:",
+        "timeout: 15s",
+        "on_tts_stream_end:",
+        "internal: false",
         "announcement_pipeline:",
         "media_pipeline:",
         "volume_initial: 76%",
         "volume_max: 76%",
         "announcement_volume: 76%",
         "volume: 76%",
-        "timeout: 2min",
+        "timeout: 90s",
         "  on_wake_word_detected:",
         "    - voice_assistant.start:",
     ):
@@ -171,6 +178,15 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
     assert "micro_wake_word.start:" in nav
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240
+
+
+def test_screen_ui_leaves_battery_timers_in_home_assistant():
+    panel = (Path(__file__).parents[1] / "frontend" / "src" / "dial-builder-panel.ts").read_text()
+    assert 'choose("Turn screen off after"' not in panel
+    assert 'choose("Enter light sleep after"' not in panel
+    assert 'choose("Enter deep sleep after"' not in panel
+    assert 'choose("Power off after"' not in panel
+    assert "configured from the Dial's device page in" in panel
 
 
 def test_names_in_capitals_can_be_turned_off():

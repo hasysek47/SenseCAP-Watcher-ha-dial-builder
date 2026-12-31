@@ -243,6 +243,7 @@ lvgl:
             max_value: 100
             value: 50
             adjustable: true
+            change_rate: 2880
             knob:
               radius: 12
               bg_color: 0xFFFFFF
@@ -253,7 +254,9 @@ lvgl:
               - lambda: 'id(touch_arc_drag) = true;'
             on_change:
               - lambda: 'id(${key}_volume) = x;'
-              - script.execute: ${key}_refresh
+              - lvgl.label.update:
+                  id: ${key}_vol_lbl
+                  text: !lambda 'return str_sprintf("%d%%", id(${key}_volume));'
               - script.execute: ${key}_volume_send
               - script.execute: idle_timer
             on_release:

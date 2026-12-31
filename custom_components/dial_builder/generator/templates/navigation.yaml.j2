@@ -138,6 +138,8 @@ script:
             - script.stop: battery_idle_timer
 {% if voice and voice.mode == "built_in" %}
             - micro_wake_word.stop:
+            - speaker.stop:
+                id: watcher_audio_mixer
 {% endif %}
             - globals.set:
                 id: screen_forced_off
@@ -179,12 +181,20 @@ script:
                 return (target > previous ? target - previous : target) * 1000.0f;
             - if:
                 condition:
-                  lambda: |-
-                    return !id(watcher_usb_power_present).state && !id(voice_on)
+                  and:
+                    - lambda: |-
+                        return !id(watcher_usb_power_present).state && !id(voice_on)
 {% if media %}
-                        && id({{ media.key }}_state).state != "playing"
+                          && id({{ media.key }}_state).state != "playing"
 {% endif %}
-                        ;
+                          ;
+{% if voice and voice.mode == "built_in" %}
+                    - not:
+                        voice_assistant.is_running:
+                          id: watcher_voice_assistant
+                    - speaker.is_stopped:
+                        id: watcher_assist_input
+{% endif %}
                 then:
                   - globals.set:
                       id: screen_forced_off
@@ -195,6 +205,8 @@ script:
                   - light.turn_off: backlight
 {% if voice and voice.mode == "built_in" %}
                   - micro_wake_word.stop:
+                  - speaker.stop:
+                      id: watcher_audio_mixer
 {% endif %}
                   - switch.turn_off: watcher_codec_pa_power
                   - lambda: |-
@@ -241,12 +253,20 @@ script:
                 return (target > previous ? target - previous : target) * 1000.0f;
             - if:
                 condition:
-                  lambda: |-
-                    return !id(watcher_usb_power_present).state && !id(voice_on)
+                  and:
+                    - lambda: |-
+                        return !id(watcher_usb_power_present).state && !id(voice_on)
 {% if media %}
-                        && id({{ media.key }}_state).state != "playing"
+                          && id({{ media.key }}_state).state != "playing"
 {% endif %}
-                        ;
+                          ;
+{% if voice and voice.mode == "built_in" %}
+                    - not:
+                        voice_assistant.is_running:
+                          id: watcher_voice_assistant
+                    - speaker.is_stopped:
+                        id: watcher_assist_input
+{% endif %}
                 then:
                   - globals.set:
                       id: screen_forced_off
@@ -257,6 +277,8 @@ script:
                   - light.turn_off: backlight
 {% if voice and voice.mode == "built_in" %}
                   - micro_wake_word.stop:
+                  - speaker.stop:
+                      id: watcher_audio_mixer
 {% endif %}
                   - switch.turn_off: lcd_power
                   - switch.turn_off: battery_adc_enable
@@ -479,6 +501,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: {{ screen.screen_off_after }}
     on_value:
       - script.execute: wake
@@ -493,6 +516,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: {{ screen.light_sleep_after }}
     on_value:
       - script.execute: wake
@@ -507,6 +531,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: {{ screen.deep_sleep_after }}
     on_value:
       - script.execute: wake
@@ -521,6 +546,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: {{ screen.power_off_after }}
     on_value:
       - script.execute: wake

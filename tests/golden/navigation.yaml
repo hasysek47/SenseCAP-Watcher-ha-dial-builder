@@ -160,10 +160,11 @@ script:
                 return (target > previous ? target - previous : target) * 1000.0f;
             - if:
                 condition:
-                  lambda: |-
-                    return !id(watcher_usb_power_present).state && !id(voice_on)
-                        && id(music_state).state != "playing"
-                        ;
+                  and:
+                    - lambda: |-
+                        return !id(watcher_usb_power_present).state && !id(voice_on)
+                          && id(music_state).state != "playing"
+                          ;
                 then:
                   - globals.set:
                       id: screen_forced_off
@@ -217,10 +218,11 @@ script:
                 return (target > previous ? target - previous : target) * 1000.0f;
             - if:
                 condition:
-                  lambda: |-
-                    return !id(watcher_usb_power_present).state && !id(voice_on)
-                        && id(music_state).state != "playing"
-                        ;
+                  and:
+                    - lambda: |-
+                        return !id(watcher_usb_power_present).state && !id(voice_on)
+                          && id(music_state).state != "playing"
+                          ;
                 then:
                   - globals.set:
                       id: screen_forced_off
@@ -368,6 +370,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: 0
     on_value:
       - script.execute: wake
@@ -382,6 +385,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: 0
     on_value:
       - script.execute: wake
@@ -396,6 +400,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: 0
     on_value:
       - script.execute: wake
@@ -410,6 +415,7 @@ number:
     step: 30
     mode: box
     optimistic: true
+    restore_value: true
     initial_value: 0
     on_value:
       - script.execute: wake

@@ -115,6 +115,7 @@ lvgl:
             max_value: 100
             value: 0
             adjustable: true
+            change_rate: 2880
             knob:
               radius: 12
               bg_color: 0xFFFFFF
@@ -123,15 +124,25 @@ lvgl:
               border_color: 0xFFC940
             on_press:
               - lambda: 'id(touch_arc_drag) = true;'
+              - lvgl.arc.update:
+                  id: ${key}_arc
+                  indicator:
+                    arc_color: 0xFFC940
             on_change:
               - lambda: |-
                   id(${key}_pct) = x;
                   if (id(${key}_pct) > 0) id(${key}_last) = id(${key}_pct);
-              - script.execute: ${key}_refresh
+              - lvgl.label.update:
+                  id: ${key}_pct_lbl
+                  text: !lambda 'return id(${key}_pct) > 0 ? str_sprintf("%d%%", id(${key}_pct)) : std::string("OFF");'
               - script.execute: ${key}_send
               - script.execute: idle_timer
             on_release:
               - lambda: 'id(touch_arc_drag) = false;'
+              - lvgl.arc.update:
+                  id: ${key}_arc
+                  indicator:
+                    arc_color: !lambda 'return id(${key}_pct) > 0 ? lv_color_hex(0xFFC940) : lv_color_hex(0x555555);'
         - label:
             align: CENTER
             y: -82
