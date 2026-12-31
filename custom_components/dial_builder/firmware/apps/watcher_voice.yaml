@@ -64,11 +64,11 @@ speaker:
   - platform: mixer
     id: watcher_audio_mixer
     output_speaker: watcher_speaker
-    timeout: 15s
     source_speakers:
       - id: watcher_media_input
       - id: watcher_announcement_input
       - id: watcher_assist_input
+        timeout: 15s
 
 media_player:
   - platform: speaker
