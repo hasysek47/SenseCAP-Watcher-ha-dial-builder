@@ -35,6 +35,9 @@ globals:
   - id: touch_tracking
     type: bool
     initial_value: 'false'
+  - id: touch_arc_drag
+    type: bool
+    initial_value: 'false'
   - id: last_touch_action_ms
     type: uint32_t
     initial_value: '0'
@@ -70,6 +73,7 @@ touchscreen:
           id(touch_drag_accum) = 0; id(touch_tracking) = false;
           id(woke_touch) = id(asleep);
           id(wake).execute();
+      - script.execute: idle_timer
     on_update:
       - lambda: |-
           if (touches.empty()) return;
@@ -81,7 +85,7 @@ touchscreen:
           if (!id(touch_tracking)) {
             id(touch_last_x) = current_x;
             id(touch_tracking) = true;
-          } else if (id(app) != 0 && !id(voice_on) && id(touch_moved) && millis() - id(touch_ms) >= 100) {
+          } else if (id(app) != 0 && !id(voice_on) && !id(touch_arc_drag) && id(touch_moved) && millis() - id(touch_ms) >= 100) {
             id(touch_drag_accum) += current_x - id(touch_last_x);
             id(touch_last_x) = current_x;
             const int steps = id(touch_drag_accum) / 16;
@@ -93,7 +97,7 @@ touchscreen:
             id(touch_last_x) = current_x;
           }
     on_release:
-      - lambda: 'id(touch_tracking) = false;'
+      - lambda: 'id(touch_tracking) = false; id(touch_arc_drag) = false;'
       - if:
           condition:
             lambda: 'return !id(woke_touch) && !id(voice_on) && millis() - id(touch_ms) >= 100 && millis() - id(last_touch_action_ms) >= 200;'

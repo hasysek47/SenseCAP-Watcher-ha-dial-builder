@@ -47,6 +47,11 @@ def test_watcher_input_and_screen_scale(kitchen):
     assert "Rotary turns do not toggle switches" in toggle_yaml
     assert "width: 348" in light_yaml
     assert "width: 354" in media_yaml
+    assert "adjustable: true" in light_yaml and "on_change:" in light_yaml
+    assert "adjustable: true" in media_yaml and "on_change:" in media_yaml
+    assert "touch_arc_drag" in input_yaml and "script.execute: idle_timer" in input_yaml
+    assert "id: boot_page" in navigation_yaml and 'text: "PUSC PRZYCISK"' in navigation_yaml
+    assert "delay: 15s" in navigation_yaml and "&& id(app) != 2" in navigation_yaml
 
 
 def test_menu_pages_keep_six_large_icons_per_page_and_swipe_three_pages():
@@ -145,17 +150,19 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "ring_buffer_duration: 500ms",
         "voice_assistant.start",
         "micro_wake_word: watcher_wake_word",
-        "media_player: watcher_media_player",
+        "speaker: watcher_assist_input",
+        "speaker.volume_set:",
         "announcement_pipeline:",
         "media_pipeline:",
         "volume_initial: 76%",
         "volume_max: 76%",
+        "announcement_volume: 76%",
+        "volume: 76%",
         "timeout: 2min",
         "  on_wake_word_detected:",
         "    - voice_assistant.start:",
     ):
         assert expected in voice
-    assert "announcement_volume:" not in voice
     core = files["dial_builder/core/board.yaml"]
     assert "number: 12" in core and "watcher_usb_power_present" in core
     nav = files["dial_builder/dial/navigation.yaml"]
@@ -299,13 +306,14 @@ def test_screen_settings_become_entities(kitchen):
         "screen_brightness": 100,
         "idle_brightness": 0,
         "dim_after": 0,
-        "now_playing_after": 10,
         "screen_off_after": 0,
         "light_sleep_after": 0,
         "deep_sleep_after": 0,
         "power_off_after": 0,
     }
     assert "name: Wake screen" in nav
+    assert "id: now_playing_after" not in nav
+    assert "      - delay: 15s" in nav and "- script.execute: go_home" in nav
     kitchen["screen"] = {"brightness": 60, "idle_after": 30, "now_playing_after": 0}
     kitchen["apps"] = [a for a in kitchen["apps"] if a["type"] != "media"]
     nav = render(parse(kitchen))["dial_builder/kitchen-dial/navigation.yaml"]

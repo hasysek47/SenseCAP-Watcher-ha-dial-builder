@@ -242,7 +242,22 @@ lvgl:
             min_value: 0
             max_value: 100
             value: 50
-            adjustable: false
+            adjustable: true
+            knob:
+              radius: 12
+              bg_color: 0xFFFFFF
+              bg_opa: COVER
+              border_width: 3
+              border_color: ${colour}
+            on_press:
+              - lambda: 'id(touch_arc_drag) = true;'
+            on_change:
+              - lambda: 'id(${key}_volume) = x;'
+              - script.execute: ${key}_refresh
+              - script.execute: ${key}_volume_send
+              - script.execute: idle_timer
+            on_release:
+              - lambda: 'id(touch_arc_drag) = false;'
             indicator:
               arc_color: ${colour}
         - label:
