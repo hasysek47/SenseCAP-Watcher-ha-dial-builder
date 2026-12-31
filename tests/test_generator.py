@@ -149,6 +149,8 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
         "i2s_dout_pin: GPIO16",
         "model: okay_nabu",
         "model: alexa",
+        "probability_cutoff: 0.93",
+        "vad: {}",
         "gain_factor: 4",
         "task_core: 1",
         "ring_buffer_duration: 500ms",
@@ -183,6 +185,8 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
     assert "id: watcher_deep_sleep" in nav
     assert "micro_wake_word.start:" in nav
     assert "speaker.stop:" in nav and "id: watcher_speaker" in nav
+    assert 'format: "Entering ESP32 light sleep"' in nav
+    assert 'ESP_LOGI("dial_power", "Light sleep returned, result=%d"' in nav
     assert "id: watcher_audio_mixer" not in nav
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240

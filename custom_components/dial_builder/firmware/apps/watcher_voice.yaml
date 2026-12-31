@@ -167,6 +167,7 @@ micro_wake_word:
     gain_factor: 4
   task_core: 1
   ring_buffer_duration: 500ms
+  vad: {}
   models:
     - model: okay_nabu
       id: okay_nabu_model
@@ -175,7 +176,7 @@ micro_wake_word:
     - model: alexa
       id: alexa_model
       internal: false
-      probability_cutoff: 0.82
+      probability_cutoff: 0.93
   on_wake_word_detected:
     - globals.set:
         id: watcher_assist_had_speech
