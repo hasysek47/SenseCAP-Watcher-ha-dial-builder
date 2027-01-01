@@ -51,7 +51,8 @@ audio_adc:
     id: watcher_es7243e
     i2c_id: main_i2c
     address: 0x14
-    mic_gain: 24dB
+    # Match the Seeed factory BSP input gain.
+    mic_gain: 27dB
 
 microphone:
   - platform: i2s_audio
@@ -99,7 +100,9 @@ media_player:
       format: FLAC
     volume_initial: 100%
     volume_increment: 5%
-    volume_max: 100%
+    # Keep the user-facing volume at 100%, but remap the codec output ceiling
+    # to the factory BSP's 95% anti-distortion limit.
+    volume_max: 95%
     announcement_volume: 100%
 
 voice_assistant:
