@@ -52,8 +52,8 @@ def test_watcher_input_and_screen_scale(kitchen):
     assert "change_rate: 2880" in light_yaml and "change_rate: 2880" in media_yaml
     assert "touch_arc_drag" in input_yaml and "script.execute: idle_timer" in input_yaml
     assert "id: boot_page" in navigation_yaml and 'text: "PUSC PRZYCISK"' in navigation_yaml
-    assert "delay: 15s" in navigation_yaml and "&& id(app) != 2" in navigation_yaml
-    for timer in ("screen_off_after", "light_sleep_after", "deep_sleep_after", "power_off_after"):
+    assert "delay: 20s" in navigation_yaml and "&& id(app) != 2" in navigation_yaml
+    for timer in ("screen_off_after", "deep_sleep_after", "power_off_after"):
         assert f"id: {timer}" in navigation_yaml
         assert "restore_value: true" in navigation_yaml
 
@@ -176,13 +176,12 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
     core = files["dial_builder/core/board.yaml"]
     assert "number: 12" in core and "watcher_usb_power_present" in core
     nav = files["dial_builder/dial/navigation.yaml"]
-    assert "esp_light_sleep_start()" in nav
+    assert "esp_light_sleep_start()" not in nav
     assert "id: watcher_deep_sleep" in nav
     assert "micro_wake_word.start:" in nav
     assert "speaker.stop:" in nav and "id: watcher_speaker" in nav
     assert "media_player.is_announcing:" in nav
-    assert 'format: "Entering ESP32 light sleep"' in nav
-    assert 'ESP_LOGI("dial_power", "Light sleep returned, result=%d"' in nav
+    assert "rtc_power_off_device" in nav
     assert "id: watcher_audio_mixer" not in nav
     assert spec.friendly_name == "Dial"
     assert spec.art_size == 240
@@ -331,13 +330,12 @@ def test_screen_settings_become_entities(kitchen):
         "idle_brightness": 0,
         "dim_after": 0,
         "screen_off_after": 0,
-        "light_sleep_after": 0,
         "deep_sleep_after": 0,
         "power_off_after": 0,
     }
     assert "name: Wake screen" in nav
     assert "id: now_playing_after" not in nav
-    assert "      - delay: 15s" in nav and "- script.execute: go_home" in nav
+    assert "      - delay: 20s" in nav and "- script.execute: go_home" in nav
     kitchen["screen"] = {"brightness": 60, "idle_after": 30, "now_playing_after": 0}
     kitchen["apps"] = [a for a in kitchen["apps"] if a["type"] != "media"]
     nav = render(parse(kitchen))["dial_builder/kitchen-dial/navigation.yaml"]
@@ -346,7 +344,6 @@ def test_screen_settings_become_entities(kitchen):
         "idle_brightness": 0,
         "dim_after": 30,
         "screen_off_after": 0,
-        "light_sleep_after": 0,
         "deep_sleep_after": 0,
         "power_off_after": 0,
     }
@@ -358,7 +355,6 @@ def test_screen_limits(kitchen):
         {"idle_after": -1},
         {"brightness": 50, "idle_brightness": 60},
         {"now_playing_after": -5},
-        {"deep_sleep_after": 900, "light_sleep_after": 1800},
         {"power_off_after": 30, "screen_off_after": 60},
         {"power_off_after": 86405},
     ):

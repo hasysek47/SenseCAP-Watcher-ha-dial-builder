@@ -249,7 +249,6 @@ class Screen:
     idle_brightness: int = 0
     now_playing_after: int = 10
     screen_off_after: int = 0
-    light_sleep_after: int = 0
     deep_sleep_after: int = 0
     power_off_after: int = 0
 
@@ -261,7 +260,6 @@ def _screen(raw: dict) -> Screen:
         idle_brightness=int(raw.get("idle_brightness", 0)),
         now_playing_after=int(raw.get("now_playing_after", 10)),
         screen_off_after=int(raw.get("screen_off_after", 0)),
-        light_sleep_after=int(raw.get("light_sleep_after", 0)),
         deep_sleep_after=int(raw.get("deep_sleep_after", 0)),
         power_off_after=int(raw.get("power_off_after", 0)),
     )
@@ -277,7 +275,6 @@ def _screen(raw: dict) -> Screen:
         not 0 <= timeout <= 86400
         for timeout in (
             screen.screen_off_after,
-            screen.light_sleep_after,
             screen.deep_sleep_after,
             screen.power_off_after,
         )
@@ -286,7 +283,6 @@ def _screen(raw: dict) -> Screen:
     previous = 0
     for name, timeout in (
         ("screen_off_after", screen.screen_off_after),
-        ("light_sleep_after", screen.light_sleep_after),
         ("deep_sleep_after", screen.deep_sleep_after),
         ("power_off_after", screen.power_off_after),
     ):

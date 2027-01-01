@@ -70,7 +70,6 @@ export interface Screen {
   idle_brightness: number;
   now_playing_after: number;
   screen_off_after: number;
-  light_sleep_after: number;
   deep_sleep_after: number;
   power_off_after: number;
 }

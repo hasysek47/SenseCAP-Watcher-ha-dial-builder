@@ -152,6 +152,51 @@ script:
             - delay: 250ms
             - switch.turn_off: system_power_hold
 
+  # Scheduled power-off uses the ESP32 RTC timer as the final wake source.
+  # The deep_sleep on_wake automation drops P10 (system_power_hold) on timer wake.
+  - id: rtc_power_off_device
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return !id(watcher_usb_power_present).state;'
+          then:
+            - script.stop: battery_idle_timer
+{% if voice and voice.mode == "built_in" %}
+            - micro_wake_word.stop:
+            - speaker.stop:
+                id: watcher_speaker
+{% endif %}
+            - light.turn_off: backlight
+            - switch.turn_off: lcd_power
+            - switch.turn_off: battery_adc_enable
+            - switch.turn_off: watcher_codec_pa_power
+            - wait_until:
+                condition:
+                  lambda: |-
+                    #include "driver/gpio.h"
+                    return gpio_get_level(GPIO_NUM_2) != 0;
+                timeout: 5s
+            - if:
+                condition:
+                  lambda: |-
+                    #include "driver/gpio.h"
+                    return gpio_get_level(GPIO_NUM_2) != 0;
+                then:
+                  - logger.log:
+                      level: INFO
+                      tag: dial_power
+                      format: "Entering 1-second RTC-timer sleep before power-off"
+                  - deep_sleep.enter:
+                      id: watcher_deep_sleep
+                      sleep_duration: 1000ms
+                else:
+                  - logger.log:
+                      level: WARN
+                      tag: dial_power
+                      format: "RTC power-off fallback: EXP_INT stayed LOW; dropping system rail directly"
+                  - switch.turn_off: system_power_hold
+
   - id: battery_idle_timer
     mode: restart
     then:
@@ -183,87 +228,24 @@ script:
 
       - if:
           condition:
-            lambda: 'return !id(watcher_usb_power_present).state && id(light_sleep_after).state > 0;'
-          then:
-            - delay: !lambda |-
-                const float previous = id(screen_off_after).state;
-                const float target = id(light_sleep_after).state;
-                return (target > previous ? target - previous : target) * 1000.0f;
-            - if:
-                condition:
-                  and:
-                    - lambda: |-
-                        return !id(watcher_usb_power_present).state && !id(voice_on)
-{% if media %}
-                          && id({{ media.key }}_state).state != "playing"
-{% endif %}
-                          ;
-{% if voice and voice.mode == "built_in" %}
-                    - not:
-                        voice_assistant.is_running:
-                          id: watcher_voice_assistant
-                    - not:
-                        media_player.is_announcing:
-{% endif %}
-                then:
-                  - globals.set:
-                      id: screen_forced_off
-                      value: 'true'
-                  - globals.set:
-                      id: asleep
-                      value: 'true'
-                  - light.turn_off: backlight
-{% if voice and voice.mode == "built_in" %}
-                  - micro_wake_word.stop:
-                  - speaker.stop:
-                      id: watcher_speaker
-{% endif %}
-                  - switch.turn_off: watcher_codec_pa_power
-                  - logger.log:
-                      level: INFO
-                      tag: dial_power
-                      format: "Entering ESP32 light sleep"
-                  - lambda: |-
-                      #include "driver/gpio.h"
-                      #include "esp_sleep.h"
-                      gpio_wakeup_disable(GPIO_NUM_2);
-                      gpio_wakeup_disable(GPIO_NUM_41);
-                      gpio_wakeup_disable(GPIO_NUM_42);
-                      gpio_set_direction(GPIO_NUM_2, GPIO_MODE_INPUT);
-                      gpio_set_pull_mode(GPIO_NUM_2, GPIO_PULLUP_ONLY);
-                      gpio_wakeup_enable(GPIO_NUM_2, GPIO_INTR_LOW_LEVEL);
-                      gpio_wakeup_enable(GPIO_NUM_41, GPIO_INTR_LOW_LEVEL);
-                      gpio_wakeup_enable(GPIO_NUM_42, GPIO_INTR_LOW_LEVEL);
-                      esp_sleep_enable_gpio_wakeup();
-                      const esp_err_t result = esp_light_sleep_start();
-                      ESP_LOGI("dial_power", "Light sleep returned, result=%d", (int) result);
-                      gpio_wakeup_disable(GPIO_NUM_2);
-                      gpio_wakeup_disable(GPIO_NUM_41);
-                      gpio_wakeup_disable(GPIO_NUM_42);
-                      if (result != ESP_OK) ESP_LOGW("dial_power", "Light sleep returned error %d", result);
-                  - switch.turn_on: watcher_codec_pa_power
-                  - script.execute: wake
-
-      - if:
-          condition:
             lambda: |-
               return !id(watcher_usb_power_present).state && id(power_off_after).state > 0
                   && (id(deep_sleep_after).state == 0 || id(power_off_after).state <= id(deep_sleep_after).state);
           then:
             - delay: !lambda |-
-                const float previous = id(screen_off_after).state > id(light_sleep_after).state
-                    ? id(screen_off_after).state : id(light_sleep_after).state;
+                const float previous = id(screen_off_after).state;
                 const float target = id(power_off_after).state;
                 return (target > previous ? target - previous : target) * 1000.0f;
-            - script.execute: power_off_device
+            - script.execute: rtc_power_off_device
 
       - if:
           condition:
-            lambda: 'return !id(watcher_usb_power_present).state && id(deep_sleep_after).state > 0;'
+            lambda: |-
+              return !id(watcher_usb_power_present).state && id(deep_sleep_after).state > 0
+                  && (id(power_off_after).state == 0 || id(power_off_after).state > id(deep_sleep_after).state);
           then:
             - delay: !lambda |-
-                const float previous = id(screen_off_after).state > id(light_sleep_after).state
-                    ? id(screen_off_after).state : id(light_sleep_after).state;
+                const float previous = id(screen_off_after).state;
                 const float target = id(deep_sleep_after).state;
                 return (target > previous ? target - previous : target) * 1000.0f;
             - if:
@@ -312,7 +294,7 @@ script:
   - id: idle_timer
     mode: restart
     then:
-      - delay: 15s
+      - delay: 20s
       - if:
           condition:
             lambda: |-
@@ -334,6 +316,7 @@ script:
     then:
       - lambda: 'id(menu_sel) = (id(menu_sel) + step + {{ apps|length }}) % {{ apps|length }};'
       - script.execute: menu_refresh
+      - script.execute: menu_page_idle_timer
 
   - id: menu_page_swipe
     parameters:
@@ -346,6 +329,18 @@ script:
           if (page >= page_count) page = page_count - 1;
           id(menu_sel) = page * 6;
       - script.execute: menu_refresh
+      - script.execute: menu_page_idle_timer
+
+  - id: menu_page_idle_timer
+    mode: restart
+    then:
+      - delay: 20s
+      - if:
+          condition:
+            lambda: 'return id(app) == 0 && id(menu_sel) >= 6;'
+          then:
+            - lambda: 'id(menu_sel) = 0;'
+            - script.execute: menu_refresh
 
   - id: menu_refresh
     then:
@@ -464,6 +459,52 @@ script:
           text: !lambda 'return str_sprintf("%d%%", (int) lroundf(id(watcher_battery_percent).state));'
 {% endif %}
 
+      - script.execute: battery_led_update
+
+  - id: battery_led_update
+    then:
+      - if:
+          condition:
+            lambda: 'return !std::isnan(id(watcher_battery_percent).state);'
+          then:
+            - if:
+                condition:
+                  binary_sensor.is_on: watcher_is_charging
+                then:
+                  - if:
+                      condition:
+                        lambda: 'return id(watcher_battery_percent).state >= 95.0f;'
+                      then:
+                        - light.turn_on:
+                            id: watcher_status_led
+                            brightness: 35%
+                            red: 0%
+                            green: 100%
+                            blue: 0%
+                            effect: "None"
+                      else:
+                        - light.turn_on:
+                            id: watcher_status_led
+                            brightness: 35%
+                            red: 100%
+                            green: 65%
+                            blue: 0%
+                            effect: Gentle charging pulse
+                else:
+                  - if:
+                      condition:
+                        lambda: 'return id(watcher_battery_percent).state <= 20.0f;'
+                      then:
+                        - light.turn_on:
+                            id: watcher_status_led
+                            brightness: 35%
+                            red: 100%
+                            green: 0%
+                            blue: 0%
+                            effect: "None"
+                      else:
+                        - light.turn_off: watcher_status_led
+
 number:
   - platform: template
     id: screen_brightness
@@ -518,21 +559,6 @@ number:
     optimistic: true
     restore_value: true
     initial_value: {{ screen.screen_off_after }}
-    on_value:
-      - script.execute: wake
-  - platform: template
-    id: light_sleep_after
-    name: Light sleep after
-    icon: mdi:power-sleep
-    entity_category: config
-    unit_of_measurement: s
-    min_value: 0
-    max_value: 86400
-    step: 30
-    mode: box
-    optimistic: true
-    restore_value: true
-    initial_value: {{ screen.light_sleep_after }}
     on_value:
       - script.execute: wake
   - platform: template

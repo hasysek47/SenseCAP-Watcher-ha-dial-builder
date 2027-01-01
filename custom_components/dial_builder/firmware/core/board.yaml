@@ -8,6 +8,8 @@ esphome:
     - priority: -100
       then:
         - script.execute: wake
+        - delay: 1s
+        - sensor.update: watcher_battery_voltage
         - script.execute: boot_splash
         - script.execute: touch_retry
 
@@ -101,6 +103,18 @@ binary_sensor:
     internal: true
     on_state:
       - script.execute: wake
+      - script.execute: battery_update
+  # Factory BSP reports charging when TCA9555 P0/CHRG_DET is high.
+  - platform: gpio
+    id: watcher_is_charging
+    pin:
+      tca9555: io_expander
+      number: 0
+      mode:
+        input: true
+    internal: true
+    on_state:
+      - script.execute: battery_update
 
 output:
   - platform: ledc
@@ -116,6 +130,25 @@ light:
     output: backlight_pwm
     restore_mode: ALWAYS_ON
     default_transition_length: 0s
+  - platform: esp32_rmt_led_strip
+    id: watcher_status_led
+    pin: GPIO40
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: GRB
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+    gamma_correct: 1.0
+    internal: true
+    effects:
+      - pulse:
+          name: Gentle charging pulse
+          transition_length:
+            on_length: 1500ms
+            off_length: 1500ms
+          update_interval: 1s
+          min_brightness: 10%
+          max_brightness: 35%
 
 sensor:
   - platform: adc
