@@ -100,9 +100,8 @@ media_player:
       format: FLAC
     volume_initial: 100%
     volume_increment: 5%
-    # Keep the user-facing volume at 100%, but remap the codec output ceiling
-    # to the factory BSP's 95% anti-distortion limit.
-    volume_max: 95%
+    # Keep the user-facing volume at 100%, but cap the codec output gain at 76%.
+    volume_max: 76%
     announcement_volume: 100%
 
 voice_assistant:
