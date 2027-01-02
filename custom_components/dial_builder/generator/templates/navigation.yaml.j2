@@ -469,39 +469,39 @@ script:
           then:
             - if:
                 condition:
-                  binary_sensor.is_on: watcher_is_charging
+                  lambda: 'return id(watcher_battery_percent).state <= 20.0f;'
                 then:
-                  - if:
-                      condition:
-                        lambda: 'return id(watcher_battery_percent).state >= 95.0f;'
-                      then:
-                        - light.turn_on:
-                            id: watcher_status_led
-                            brightness: 35%
-                            red: 0%
-                            green: 100%
-                            blue: 0%
-                            effect: "None"
-                      else:
-                        - light.turn_on:
-                            id: watcher_status_led
-                            brightness: 35%
-                            red: 100%
-                            green: 65%
-                            blue: 0%
-                            effect: Gentle charging pulse
+                  - light.turn_on:
+                      id: watcher_status_led
+                      brightness: 35%
+                      red: 100%
+                      green: 0%
+                      blue: 0%
+                      effect: "None"
                 else:
                   - if:
                       condition:
-                        lambda: 'return id(watcher_battery_percent).state <= 20.0f;'
+                        binary_sensor.is_on: watcher_is_charging
                       then:
-                        - light.turn_on:
-                            id: watcher_status_led
-                            brightness: 35%
-                            red: 100%
-                            green: 0%
-                            blue: 0%
-                            effect: "None"
+                        - if:
+                            condition:
+                              lambda: 'return id(watcher_battery_percent).state >= 95.0f;'
+                            then:
+                              - light.turn_on:
+                                  id: watcher_status_led
+                                  brightness: 35%
+                                  red: 0%
+                                  green: 100%
+                                  blue: 0%
+                                  effect: "None"
+                            else:
+                              - light.turn_on:
+                                  id: watcher_status_led
+                                  brightness: 35%
+                                  red: 100%
+                                  green: 65%
+                                  blue: 0%
+                                  effect: Gentle charging pulse
                       else:
                         - light.turn_off: watcher_status_led
 
@@ -602,7 +602,17 @@ deep_sleep:
         condition:
           lambda: 'return cause == deep_sleep::WAKEUP_CAUSE_TIMER;'
         then:
+          - logger.log:
+              level: WARN
+              tag: dial_power
+              format: "RTC timer wake detected; cutting system power"
+          - delay: 250ms
           - switch.turn_off: system_power_hold
+        else:
+          - logger.log:
+              level: INFO
+              tag: dial_power
+              format: "Deep-sleep wake was not from RTC timer; continuing boot"
 
 button:
   - platform: template
