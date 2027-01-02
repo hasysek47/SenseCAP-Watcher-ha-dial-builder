@@ -172,6 +172,8 @@ async def ws_icons(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
             vol.Required("idle_brightness"): int,
             vol.Optional("now_playing_after", default=10): int,
             vol.Optional("screen_off_after", default=0): int,
+            # Accept this legacy field from a browser panel that has not been refreshed yet.
+            vol.Optional("light_sleep_after", default=0): int,
             vol.Optional("deep_sleep_after", default=0): int,
             vol.Optional("power_off_after", default=0): int,
         },
@@ -209,7 +211,10 @@ async def ws_save(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         connection.send_result(msg["id"], {"errors": errors})
         return
 
-    changes = {CONF_APPS: apps, CONF_VOICE: voice, CONF_SCREEN: msg.get("screen", dial.data.get(CONF_SCREEN))}
+    screen = dict(msg.get("screen", dial.data.get(CONF_SCREEN)) or {})
+    # Light sleep was removed; discard stale values sent by an older panel bundle.
+    screen.pop("light_sleep_after", None)
+    changes = {CONF_APPS: apps, CONF_VOICE: voice, CONF_SCREEN: screen}
     try:
         await hass.async_add_executor_job(parse, spec_for(hass, hub, dial, **changes))
     except SpecError as err:

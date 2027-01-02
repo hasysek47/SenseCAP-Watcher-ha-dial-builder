@@ -749,7 +749,7 @@ class DialBuilderPanel extends LitElement {
             </p>`
         : nothing}
       <p class="hint">
-        Battery screen-off, light-sleep, deep-sleep and power-off timers are configured from the Dial's device page in
+        Battery screen-off, deep-sleep and power-off timers are configured from the Dial's device page in
         Home Assistant. They are saved on the device and can be changed there without rewriting this screen setup.
       </p>
     </div>`;
