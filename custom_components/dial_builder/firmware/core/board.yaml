@@ -9,7 +9,6 @@ esphome:
       then:
         - script.execute: wake
         - delay: 1s
-        - sensor.update: watcher_battery_voltage
         - script.execute: boot_splash
         - script.execute: touch_retry
 
