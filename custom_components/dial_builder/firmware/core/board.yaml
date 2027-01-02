@@ -141,13 +141,13 @@ light:
     internal: true
     effects:
       - pulse:
-          name: Gentle charging pulse
+          name: Low battery red pulse
           transition_length:
             on_length: 1500ms
             off_length: 1500ms
           update_interval: 1s
-          min_brightness: 10%
-          max_brightness: 35%
+          min_brightness: 7%
+          max_brightness: 25%
 
 sensor:
   - platform: adc
