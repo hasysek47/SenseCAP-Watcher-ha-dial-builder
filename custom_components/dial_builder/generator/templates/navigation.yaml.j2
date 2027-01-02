@@ -149,8 +149,7 @@ script:
             - switch.turn_off: lcd_power
             - switch.turn_off: battery_adc_enable
             - switch.turn_off: watcher_codec_pa_power
-            - delay: 250ms
-            - switch.turn_off: system_power_hold
+            - script.execute: shutdown_indicator
 
   # Scheduled power-off uses the ESP32 RTC timer as the final wake source.
   # The deep_sleep on_wake automation drops P10 (system_power_hold) on timer wake.
@@ -171,31 +170,20 @@ script:
             - switch.turn_off: lcd_power
             - switch.turn_off: battery_adc_enable
             - switch.turn_off: watcher_codec_pa_power
-            - wait_until:
-                condition:
-                  lambda: |-
-                    #include "driver/gpio.h"
-                    return gpio_get_level(GPIO_NUM_2) != 0;
-                timeout: 5s
-            - if:
-                condition:
-                  lambda: |-
-                    #include "driver/gpio.h"
-                    return gpio_get_level(GPIO_NUM_2) != 0;
-                then:
-                  - logger.log:
-                      level: INFO
-                      tag: dial_power
-                      format: "Entering 1-second RTC-timer sleep before power-off"
-                  - deep_sleep.enter:
-                      id: watcher_deep_sleep
-                      sleep_duration: 1000ms
-                else:
-                  - logger.log:
-                      level: WARN
-                      tag: dial_power
-                      format: "RTC power-off fallback: EXP_INT stayed LOW; dropping system rail directly"
-                  - switch.turn_off: system_power_hold
+            - script.execute: shutdown_indicator
+
+  - id: shutdown_indicator
+    mode: restart
+    then:
+      - light.turn_on:
+          id: watcher_status_led
+          brightness: 25%
+          red: 0%
+          green: 0%
+          blue: 100%
+          effect: "None"
+      - delay: 3s
+      - switch.turn_off: system_power_hold
 
   - id: battery_idle_timer
     mode: restart
@@ -595,10 +583,6 @@ number:
       - script.execute: wake
 deep_sleep:
   id: watcher_deep_sleep
-  wakeup_pin:
-    number: GPIO2
-    inverted: true
-  wakeup_pin_mode: KEEP_AWAKE
   on_wake:
     - if:
         condition:
@@ -613,8 +597,7 @@ deep_sleep:
               level: WARN
               tag: dial_power
               format: "Non-timer deep-sleep wake detected; cutting system power"
-    - delay: 250ms
-    - switch.turn_off: system_power_hold
+    - script.execute: shutdown_indicator
 
 button:
   - platform: template
