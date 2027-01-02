@@ -177,7 +177,7 @@ script:
     then:
       - light.turn_on:
           id: watcher_status_led
-          brightness: 25%
+          brightness: 18%
           red: 0%
           green: 0%
           blue: 100%
@@ -461,11 +461,13 @@ script:
                 then:
                   - if:
                       condition:
-                        binary_sensor.is_on: watcher_is_charging
+                        and:
+                          - binary_sensor.is_on: watcher_usb_power_present
+                          - binary_sensor.is_on: watcher_is_charging
                       then:
                         - light.turn_on:
                             id: watcher_status_led
-                            brightness: 25%
+                            brightness: 18%
                             red: 100%
                             green: 0%
                             blue: 0%
@@ -473,7 +475,7 @@ script:
                       else:
                         - light.turn_on:
                             id: watcher_status_led
-                            brightness: 25%
+                            brightness: 18%
                             red: 100%
                             green: 0%
                             blue: 0%
@@ -482,12 +484,13 @@ script:
                   - if:
                       condition:
                         and:
+                          - binary_sensor.is_on: watcher_usb_power_present
                           - binary_sensor.is_on: watcher_is_charging
                           - lambda: 'return id(watcher_battery_percent).state >= 95.0f;'
                       then:
                         - light.turn_on:
                             id: watcher_status_led
-                            brightness: 25%
+                            brightness: 18%
                             red: 0%
                             green: 100%
                             blue: 0%

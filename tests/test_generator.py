@@ -180,7 +180,7 @@ def test_builtin_voice_generates_watcher_audio_and_wake_words(tmp_path):
     assert "id: watcher_deep_sleep" in nav
     assert "wakeup_pin:" not in nav
     assert "id: shutdown_indicator" in nav and "delay: 3s" in nav
-    assert "Low battery red pulse" in core and "max_brightness: 25%" in core
+    assert "Low battery red pulse" in core and "max_brightness: 18%" in core
     assert "micro_wake_word.start:" in nav
     assert "speaker.stop:" in nav and "id: watcher_speaker" in nav
     assert "media_player.is_announcing:" in nav
